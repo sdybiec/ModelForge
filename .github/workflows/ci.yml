@@ -27,4 +27,6 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - name: Build and test
+        # bash on every OS: Windows' default shell, PowerShell, splits -Dstyle.color=never at the dot.
+        shell: bash
         run: mvn -B -ntp -Dstyle.color=never verify
