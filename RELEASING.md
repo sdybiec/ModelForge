@@ -17,8 +17,9 @@ signature, and its release versions are **immutable**: a version, once published
 3. **Update the changelog.** Give the version's section its date, add a fresh empty `[Unreleased]`, and fix
    the compare links at the bottom. Commit.
 4. **Publish.** Run the **Release** workflow (Actions → Release → Run workflow); it builds with
-   `-Prelease` and deploys `X.Y.Z` with the workflow's `GITHUB_TOKEN`. A run for a version that is already
-   published skips the deploy instead of failing.
+   `-Prelease` and deploys `X.Y.Z` with the workflow's `GITHUB_TOKEN`. It checks each of the three artifacts
+   first: a run for a version that is already published skips the deploy instead of failing, and a re-run
+   after a partial publish deploys only the artifacts that are still missing.
 5. **GitHub release.** Create a release with tag `vX.Y.Z` on the released commit and the changelog section
    as its notes. (Pushing a `v*` tag also runs the Release workflow, which then skips: the version exists.)
 6. **Back to development.** Bump `release.version` to the next version and commit, so development builds
