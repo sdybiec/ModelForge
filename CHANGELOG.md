@@ -7,6 +7,8 @@ properties.
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-11-28
+
 ### Added
 - **`modelforge-core`, the generation engine as a plain library jar.** The build is now multi-module: a
   `modelforge-parent` pom, `modelforge-core` (`GenerationEngine`, `IsolatedGeneration`,
@@ -58,5 +60,6 @@ The first release as a standalone project. ModelForge is the EMF code generator 
 - **`uriMappings` could not be written**: it is now a `Properties`, written as
   `<property><name>…</name><value>…</value></property>`.
 
-[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/sdybiec/ModelForge/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/sdybiec/ModelForge/releases/tag/v1.0.0
