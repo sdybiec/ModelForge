@@ -72,8 +72,10 @@
     <emf.xmi.version>2.39.0</emf.xmi.version>
     <emf.codegen.version>2.27.0</emf.codegen.version>
     <emf.codegen.ecore.version>2.43.0</emf.codegen.ecore.version>
-    <!-- The Eclipse platform bundles codegen.ecore pulls in transitively, pinned to Eclipse 2025-09 (4.37) so
-         the generator's runtime does not drift with whatever EMF's published POMs would otherwise resolve. -->
+    <!-- The two Eclipse platform bundles codegen.ecore names directly, pinned to Eclipse 2025-09 (4.37): EMF's
+         POMs declare them as open ranges ([3.9.0,4.0.0) and [3.8.0,4.0.0)). Deeper Eclipse dependencies (jdt.core,
+         the equinox bundles, osgi, ...) are still ranges in their own POMs and resolve to the newest compatible
+         release; pin them here too to freeze the generator's runtime completely. -->
     <eclipse.runtime.version>3.34.0</eclipse.runtime.version>
     <eclipse.resources.version>3.22.0</eclipse.resources.version>
 

@@ -291,9 +291,10 @@ templates that ship as a library rather than as a project directory, and it need
 ## EMF baseline
 
 ModelForge 1.0 generates with the **EMF 2.43.0 release train** (Eclipse 2025-09 / 4.37), all from Maven Central:
-`codegen.ecore 2.43.0`, `codegen 2.27.0`, `common 2.43.0`, `ecore 2.40.0`, `ecore.xmi 2.39.0`, with the Eclipse
-platform bundles they need pinned (`core.runtime 3.34.0`, `core.resources 3.22.0`; EMF's own POMs leave those as
-open ranges). The train is carried inside the plugin, so consuming projects add none of it to their classpath. To
+`codegen.ecore 2.43.0`, `codegen 2.27.0`, `common 2.43.0`, `ecore 2.40.0`, `ecore.xmi 2.39.0`, with the two Eclipse
+platform bundles codegen names directly pinned (`core.runtime 3.34.0`, `core.resources 3.22.0`; EMF's own POMs
+leave those as open ranges). Deeper Eclipse dependencies (`jdt.core`, the equinox bundles, `osgi`, …) are still
+declared as ranges by their own POMs, so they resolve to the newest compatible release. The train is carried inside the plugin, so consuming projects add none of it to their classpath. To
 generate with a different EMF, bump the `emf.*` properties in `pom.xml` **together**: an older `common` with a
 newer `codegen` fails with `NoSuchMethodError: CommonUtil.newURL(String)`.
 

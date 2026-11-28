@@ -13,7 +13,17 @@ properties.
   `GenerationException`, with no Maven API) and `modelforge-maven-plugin`, which depends on it. The plugin's
   coordinates, goals and parameters are unchanged. `IsolatedGeneration` is now public.
 
-## [1.0.0] — unreleased
+### Fixed
+- **The Release workflow's idempotency guard let a 409 through.** GitHub Packages answers a GET for a
+  published file with a 302 redirect to its storage, not a 200, and the guard only skipped on 200, so the
+  `v1.0.0` tag push, after 1.0.0 had been published from `main`, deployed and failed with 409 Conflict. A
+  2xx or 3xx now skips, a 404 deploys, and any other answer fails the run rather than deploying on an
+  unknown state.
+- **The docs overstated the version pinning.** Only `core.runtime` and `core.resources` are pinned; deeper
+  Eclipse dependencies still resolve through their POMs' version ranges. The POM comment, README and this
+  changelog now say so.
+
+## [1.0.0] — 2026-11-28
 
 The first release as a standalone project. ModelForge is the EMF code generator previously shipped inside
 [Cambium](https://github.com/sdybiec/EMF-Model-Evolution) as `com.humanfactor.emf:emf-codegen-maven-plugin`.
@@ -24,9 +34,9 @@ The first release as a standalone project. ModelForge is the EMF code generator 
   `https://maven.pkg.github.com/sdybiec/ModelForge`. The Java package is `com.humanfactor.modelforge`.
   Goals, parameters and the `emf.*` user properties are unchanged, so migrating is a change of
   coordinates (see the README).
-- **Standalone build.** The generator's runtime is the EMF 2.43.0 train, with the Eclipse platform bundles
-  codegen pulls in pinned (`core.runtime 3.34.0`, `core.resources 3.22.0`; EMF's POMs declare open
-  ranges). The resolved runtime is identical, artifact for artifact, to `emf-codegen-maven-plugin`'s in
+- **Standalone build.** The generator's runtime is the EMF 2.43.0 train, with the two Eclipse platform
+  bundles codegen names directly pinned (`core.runtime 3.34.0`, `core.resources 3.22.0`; EMF's POMs declare
+  open ranges). The resolved runtime is identical, artifact for artifact, to `emf-codegen-maven-plugin`'s in
   Cambium. A sources jar is now published alongside the plugin.
 - **The tests moved with the code**: isolation (generated Java compiles, bundle identity from the
   genmodel), `forceOverwrite`, generator adapter factories and dynamic templates, against an in-repo
