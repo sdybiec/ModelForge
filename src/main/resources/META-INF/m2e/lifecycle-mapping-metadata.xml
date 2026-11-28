@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  m2e lifecycle mapping, embedded in the plugin jar (m2e 1.1+ discovers
+  META-INF/m2e/lifecycle-mapping-metadata.xml automatically). Consumers get a
+  frictionless IDE mapping with no workspace configuration: the generate goal
+  is executed by Eclipse rather than flagged "not covered by lifecycle".
+
+  generate → execute:
+    runOnConfiguration=true  — run on project import / configuration update, so
+      the generated sources exist and the added compile source root resolves.
+    runOnIncremental=true    — regenerate on incremental builds too; the mojo's
+      staleness check skips when the genmodel (and sibling .ecore) are unchanged,
+      so this stays cheap. The mojo refreshes the BuildContext, as m2e requires
+      of any mojo mapped to <execute/>.
+
+  The pluginExecutionFilter omits groupId/artifactId/versionRange — m2e infers
+  them from the containing plugin for embedded metadata.
+-->
+<lifecycleMappingMetadata>
+  <pluginExecutions>
+    <pluginExecution>
+      <pluginExecutionFilter>
+        <goals>
+          <goal>generate</goal>
+        </goals>
+      </pluginExecutionFilter>
+      <action>
+        <execute>
+          <runOnIncremental>true</runOnIncremental>
+          <runOnConfiguration>true</runOnConfiguration>
+        </execute>
+      </action>
+    </pluginExecution>
+  </pluginExecutions>
+</lifecycleMappingMetadata>
