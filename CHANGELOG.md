@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to ModelForge are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org): the public API is the plugin's goals, parameters and user
+properties.
+
+## [Unreleased]
+
+## [1.0.0] — unreleased
+
+The first release as a standalone project. ModelForge is the EMF code generator previously shipped inside
+[Cambium](https://github.com/sdybiec/EMF-Model-Evolution) as `com.humanfactor.emf:emf-codegen-maven-plugin`.
+
+### Changed
+- **New coordinates and goal prefix**: `com.humanfactor.modelforge:modelforge-maven-plugin`, goals
+  `modelforge:generate` and `modelforge:generate-all`, published to
+  `https://maven.pkg.github.com/sdybiec/ModelForge`. The Java package is `com.humanfactor.modelforge`.
+  Goals, parameters and the `emf.*` user properties are unchanged, so migrating is a change of
+  coordinates (see the README).
+- **Standalone build.** The generator's runtime is the EMF 2.43.0 train, with the Eclipse platform bundles
+  codegen pulls in pinned (`core.runtime 3.34.0`, `core.resources 3.22.0`; EMF's POMs declare open
+  ranges). The resolved runtime is identical, artifact for artifact, to `emf-codegen-maven-plugin`'s in
+  Cambium. A sources jar is now published alongside the plugin.
+- **The tests moved with the code**: isolation (generated Java compiles, bundle identity from the
+  genmodel), `forceOverwrite`, generator adapter factories and dynamic templates, against an in-repo
+  Library fixture.
+
+### Added (since `emf-codegen-maven-plugin` 4.2.x was published)
+- **Generate through other generator adapter factories**: `generatorAdapterFactories` and
+  `generatorClasspath` on `generate` and `generate-all`.
+- **`ignoreDynamicTemplates`** (`emf.ignoreDynamicTemplates`): generate from the precompiled templates
+  even when the genmodel sets `dynamicTemplates`.
+
+### Fixed (since `emf-codegen-maven-plugin` 4.2.x was published)
+- **`forceOverwrite` did nothing**: the genmodel's own value always won. It now overrides the genmodel,
+  and its default, `true`, makes a read-only generated file writable and regenerates it.
+- **A genmodel that sets `dynamicTemplates` generated empty code with a successful build.** The plugin
+  now compiles such a genmodel's templates itself, as Eclipse does; a template that does not compile, or
+  an unmapped template directory, fails the run before anything is written, and any run that writes an
+  empty file fails.
+- **`uriMappings` could not be written**: it is now a `Properties`, written as
+  `<property><name>…</name><value>…</value></property>`.
+
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/sdybiec/ModelForge/releases/tag/v1.0.0

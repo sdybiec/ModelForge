@@ -1,0 +1,9 @@
+target/
+.flattened-pom.xml
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/

@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.humanfactor.modelforge</groupId>
+  <artifactId>modelforge-maven-plugin</artifactId>
+  <version>${revision}</version>
+  <packaging>maven-plugin</packaging>
+
+  <name>ModelForge</name>
+  <description>ModelForge runs the Eclipse EMF code generator from a .genmodel in a plain Maven build: no Eclipse,
+    Tycho or p2 runtime. It generates EMF model, edit, editor and tests code from Ecore, merges with JMerge so
+    @generated NOT edits survive regeneration, and runs in an isolated class loader.</description>
+  <url>https://github.com/sdybiec/ModelForge</url>
+  <inceptionYear>2026</inceptionYear>
+
+  <organization>
+    <name>Human Factor</name>
+  </organization>
+
+  <licenses>
+    <license>
+      <name>Eclipse Public License - v 2.0</name>
+      <url>https://www.eclipse.org/legal/epl-2.0/</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <scm>
+    <url>https://github.com/sdybiec/ModelForge</url>
+    <connection>scm:git:https://github.com/sdybiec/ModelForge.git</connection>
+    <developerConnection>scm:git:https://github.com/sdybiec/ModelForge.git</developerConnection>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/sdybiec/ModelForge/issues</url>
+  </issueManagement>
+
+  <properties>
+    <!-- CI-friendly version, single source of truth. `release.version` is THE number to bump:
+           mvn versions:set-property -Dproperty=release.version -DnewVersion=X.Y.Z -DgenerateBackupPoms=false
+         Dev builds are ${release.version}-SNAPSHOT; the `release` profile drops the -SNAPSHOT.
+         flatten-maven-plugin resolves ${revision} in the installed/deployed pom. -->
+    <release.version>1.0.0</release.version>
+    <revision>${release.version}-SNAPSHOT</revision>
+
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+
+    <!-- maven-plugin-api/core stay 'provided' (supplied by the running Maven); these are the minimum API
+         level the mojos compile against. maven-plugin-tools must be new enough to read Java 17 mojo bytecode
+         when generating the descriptor. -->
+    <maven.api.version>3.6.3</maven.api.version>
+    <maven.plugin.tools.version>3.13.1</maven.plugin.tools.version>
+
+    <!-- The EMF 2.43.0 release train, aligned with Eclipse 2025-09 (4.37). These versions ship together, so the
+         set is internally consistent by construction; critically, common 2.43.0 has CommonUtil.newURL, which
+         codegen calls. Always bump the whole train together, never one artifact in isolation (an older common
+         with a newer codegen is the NoSuchMethodError: CommonUtil.newURL(String) trap).
+         https://download.eclipse.org/modeling/emf/emf/builds/release/2.43.0/ -->
+    <emf.common.version>2.43.0</emf.common.version>
+    <emf.ecore.version>2.40.0</emf.ecore.version>
+    <emf.xmi.version>2.39.0</emf.xmi.version>
+    <emf.codegen.version>2.27.0</emf.codegen.version>
+    <emf.codegen.ecore.version>2.43.0</emf.codegen.ecore.version>
+    <!-- The Eclipse platform bundles codegen.ecore pulls in transitively, pinned to Eclipse 2025-09 (4.37) so
+         the generator's runtime does not drift with whatever EMF's published POMs would otherwise resolve. -->
+    <eclipse.runtime.version>3.34.0</eclipse.runtime.version>
+    <eclipse.resources.version>3.22.0</eclipse.resources.version>
+
+    <junit.version>5.10.2</junit.version>
+
+    <!-- Where `mvn deploy` publishes: this repository's GitHub Packages Maven registry. The matching
+         <server id="github"> credentials live in settings.xml (CI: actions/setup-java), never here. Override
+         these properties to publish elsewhere (e.g. Maven Central). -->
+    <publish.releases.id>github</publish.releases.id>
+    <publish.releases.url>https://maven.pkg.github.com/sdybiec/ModelForge</publish.releases.url>
+    <publish.snapshots.id>github</publish.snapshots.id>
+    <publish.snapshots.url>https://maven.pkg.github.com/sdybiec/ModelForge</publish.snapshots.url>
+  </properties>
+
+  <!-- Inert for normal build/install; consulted only by `mvn deploy` (see RELEASING.md). -->
+  <distributionManagement>
+    <repository>
+      <id>${publish.releases.id}</id>
+      <url>${publish.releases.url}</url>
+    </repository>
+    <snapshotRepository>
+      <id>${publish.snapshots.id}</id>
+      <url>${publish.snapshots.url}</url>
+    </snapshotRepository>
+  </distributionManagement>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.common</artifactId>
+        <version>${emf.common.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.ecore</artifactId>
+        <version>${emf.ecore.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+        <version>${emf.xmi.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.codegen</artifactId>
+        <version>${emf.codegen.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
+        <version>${emf.codegen.ecore.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.runtime</artifactId>
+        <version>${eclipse.runtime.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.resources</artifactId>
+        <version>${eclipse.resources.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Maven plugin API (provided by the running Maven at execution time). -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-plugin-api</artifactId>
+      <version>${maven.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-core</artifactId>
+      <version>${maven.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugin-tools</groupId>
+      <artifactId>maven-plugin-annotations</artifactId>
+      <version>${maven.plugin.tools.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- Incremental-build hook for m2e; a no-op default is supplied on the CLI. -->
+    <dependency>
+      <groupId>org.sonatype.plexus</groupId>
+      <artifactId>plexus-build-api</artifactId>
+      <version>0.0.7</version>
+    </dependency>
+
+    <!-- The generation engine's runtime: EMF codegen + core. Carried by the plugin so consuming projects need
+         none of it on their own classpath. (ECJ arrives transitively through codegen.ecore's jdt.core, for
+         compiling dynamic templates when Maven runs on a JRE.) -->
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.codegen</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.ecore</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.common</artifactId>
+    </dependency>
+
+    <!-- The tests are JUnit 3 style (junit.framework.TestCase); the vintage engine runs them on the JUnit
+         Platform. -->
+    <dependency>
+      <groupId>org.junit.vintage</groupId>
+      <artifactId>junit-vintage-engine</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Fail fast, with a readable message, when Maven runs under a JDK older than 17. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>enforce-jdk-17</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[17,)</version>
+                  <message>ModelForge compiles with maven.compiler.release=17, so Maven must run under a JDK 17 or newer. Point JAVA_HOME at a JDK 17+ and confirm with `mvn -version`.</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Resolve the CI-friendly ${revision} in the installed/deployed pom so consumers get a concrete version. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>1.6.0</version>
+        <configuration>
+          <updatePomFile>true</updatePomFile>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>flatten.clean</id>
+            <phase>clean</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-plugin-plugin</artifactId>
+        <version>${maven.plugin.tools.version}</version>
+        <configuration>
+          <goalPrefix>modelforge</goalPrefix>
+        </configuration>
+        <executions>
+          <execution>
+            <id>default-descriptor</id>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>descriptor</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Ship a sources jar alongside the plugin, so IDEs can navigate into the mojos. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <goals>
+              <goal>jar-no-fork</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+    <pluginManagement>
+      <!-- Pin the default-lifecycle plugins so Maven does not probe for the "latest" (Maven 4 betas). -->
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.2.5</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.1.4</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.4</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>versions-maven-plugin</artifactId>
+          <version>2.17.1</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+
+  <profiles>
+    <!-- Publish a clean release: drops the -SNAPSHOT so the plugin becomes ${release.version}. Override ad hoc
+         with -Drelease.version=X.Y.Z. -->
+    <profile>
+      <id>release</id>
+      <properties>
+        <revision>${release.version}</revision>
+      </properties>
+    </profile>
+  </profiles>
+</project>

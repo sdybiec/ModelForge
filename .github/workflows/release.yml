@@ -1,0 +1,72 @@
+name: Release
+
+# Publishes modelforge-maven-plugin to this repository's GitHub Packages Maven registry as a release
+# (non-SNAPSHOT) version. See RELEASING.md.
+#
+# The version is the pom's release.version; a workflow_dispatch may override it. GitHub Packages release
+# versions are immutable, so a run for an already-published version (such as the tag push that follows
+# creating a GitHub release) skips the deploy instead of failing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (blank = the pom's release.version)"
+        required: false
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Deploy to GitHub Packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          # Writes a settings.xml <server id="github"> from GITHUB_ACTOR / GITHUB_TOKEN, matching the pom's
+          # publish.releases.id.
+          server-id: github
+
+      - name: Deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION_OVERRIDE=""
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION_OVERRIDE="-Drelease.version=$INPUT_VERSION"
+          fi
+
+          # The version this run would publish: the dispatch override, else the pom's release.version.
+          RELEASE_VERSION="$INPUT_VERSION"
+          if [ -z "$RELEASE_VERSION" ]; then
+            RELEASE_VERSION=$(mvn -B -q help:evaluate -Dexpression=release.version -DforceStdout)
+          fi
+
+          # Idempotency guard: skip, rather than fail with 409 Conflict, when this version already exists.
+          POM_URL="https://maven.pkg.github.com/sdybiec/ModelForge/com/humanfactor/modelforge/modelforge-maven-plugin/${RELEASE_VERSION}/modelforge-maven-plugin-${RELEASE_VERSION}.pom"
+          HTTP_CODE=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GITHUB_TOKEN" "$POM_URL" || echo "000")
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "modelforge-maven-plugin:${RELEASE_VERSION} is already published (HTTP 200); skipping deploy."
+            exit 0
+          fi
+          echo "modelforge-maven-plugin:${RELEASE_VERSION} not present (HTTP ${HTTP_CODE}); deploying."
+
+          # Tests run in ci.yml on every push; the release build skips them.
+          mvn -B -ntp -Dstyle.color=never -Prelease -DskipTests $VERSION_OVERRIDE deploy
