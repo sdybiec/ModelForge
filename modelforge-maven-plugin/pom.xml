@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.humanfactor.modelforge</groupId>
+    <artifactId>modelforge-parent</artifactId>
+    <version>${revision}</version>
+  </parent>
+
+  <artifactId>modelforge-maven-plugin</artifactId>
+  <packaging>maven-plugin</packaging>
+
+  <name>ModelForge</name>
+  <description>ModelForge runs the Eclipse EMF code generator from a .genmodel in a plain Maven build: no Eclipse,
+    Tycho or p2 runtime. It generates EMF model, edit, editor and tests code from Ecore, merges with JMerge so
+    @generated NOT edits survive regeneration, and runs in an isolated class loader.</description>
+
+  <dependencies>
+    <!-- Maven plugin API (provided by the running Maven at execution time). -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-plugin-api</artifactId>
+      <version>${maven.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-core</artifactId>
+      <version>${maven.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugin-tools</groupId>
+      <artifactId>maven-plugin-annotations</artifactId>
+      <version>${maven.plugin.tools.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- Incremental-build hook for m2e; a no-op default is supplied on the CLI. -->
+    <dependency>
+      <groupId>org.sonatype.plexus</groupId>
+      <artifactId>plexus-build-api</artifactId>
+      <version>0.0.7</version>
+    </dependency>
+
+    <!-- The generation engine, and through it the EMF codegen runtime. Carried by the plugin so consuming
+         projects need none of it on their own classpath. Its jars are also what the isolated class loader
+         reloads EMF and the engine from. -->
+    <dependency>
+      <groupId>com.humanfactor.modelforge</groupId>
+      <artifactId>modelforge-core</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-plugin-plugin</artifactId>
+        <configuration>
+          <goalPrefix>modelforge</goalPrefix>
+        </configuration>
+        <executions>
+          <execution>
+            <id>default-descriptor</id>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>descriptor</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,7 +1,7 @@
 name: Release
 
-# Publishes modelforge-maven-plugin to this repository's GitHub Packages Maven registry as a release
-# (non-SNAPSHOT) version. See RELEASING.md.
+# Publishes ModelForge (modelforge-parent, modelforge-core and modelforge-maven-plugin) to this repository's
+# GitHub Packages Maven registry as a release (non-SNAPSHOT) version. See RELEASING.md.
 #
 # The version is the pom's release.version; a workflow_dispatch may override it. GitHub Packages release
 # versions are immutable, so a run for an already-published version (such as the tag push that follows
@@ -56,7 +56,7 @@ jobs:
           # The version this run would publish: the dispatch override, else the pom's release.version.
           RELEASE_VERSION="$INPUT_VERSION"
           if [ -z "$RELEASE_VERSION" ]; then
-            RELEASE_VERSION=$(mvn -B -q help:evaluate -Dexpression=release.version -DforceStdout)
+            RELEASE_VERSION=$(mvn -B -q -N help:evaluate -Dexpression=release.version -DforceStdout)
           fi
 
           # Idempotency guard: skip, rather than fail with 409 Conflict, when this version already exists.

@@ -4,7 +4,8 @@ The version has a single source of truth, `release.version` in `pom.xml`; the pr
 `${revision}`, which is `${release.version}-SNAPSHOT` for development builds and `${release.version}` under
 the `release` profile. flatten-maven-plugin resolves it in the published POM.
 
-ModelForge publishes to this repository's **GitHub Packages** Maven registry
+ModelForge publishes three artifacts, `modelforge-parent`, `modelforge-core` and `modelforge-maven-plugin`, all
+at the same version, to this repository's **GitHub Packages** Maven registry
 (`https://maven.pkg.github.com/sdybiec/ModelForge`, server id `github`). GitHub Packages needs no GPG
 signature, and its release versions are **immutable**: a version, once published, cannot be published again.
 

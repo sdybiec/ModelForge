@@ -5,14 +5,13 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.humanfactor.modelforge</groupId>
-  <artifactId>modelforge-maven-plugin</artifactId>
+  <artifactId>modelforge-parent</artifactId>
   <version>${revision}</version>
-  <packaging>maven-plugin</packaging>
+  <packaging>pom</packaging>
 
-  <name>ModelForge</name>
-  <description>ModelForge runs the Eclipse EMF code generator from a .genmodel in a plain Maven build: no Eclipse,
-    Tycho or p2 runtime. It generates EMF model, edit, editor and tests code from Ecore, merges with JMerge so
-    @generated NOT edits survive regeneration, and runs in an isolated class loader.</description>
+  <name>ModelForge (parent)</name>
+  <description>Parent and aggregator for ModelForge: modelforge-core, the EMF generation engine as a plain library jar,
+    and modelforge-maven-plugin, the Maven goals built on it.</description>
   <url>https://github.com/sdybiec/ModelForge</url>
   <inceptionYear>2026</inceptionYear>
 
@@ -38,6 +37,13 @@
     <system>GitHub</system>
     <url>https://github.com/sdybiec/ModelForge/issues</url>
   </issueManagement>
+
+  <!-- modelforge-core: the generation engine as a plain library jar (no Maven API), usable from any build or
+       program. modelforge-maven-plugin: the Maven goals, which carry modelforge-core and its EMF runtime. -->
+  <modules>
+    <module>modelforge-core</module>
+    <module>modelforge-maven-plugin</module>
+  </modules>
 
   <properties>
     <!-- CI-friendly version, single source of truth. `release.version` is THE number to bump:
@@ -131,69 +137,18 @@
         <artifactId>org.eclipse.core.resources</artifactId>
         <version>${eclipse.resources.version}</version>
       </dependency>
+      <dependency>
+        <groupId>com.humanfactor.modelforge</groupId>
+        <artifactId>modelforge-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.junit.vintage</groupId>
+        <artifactId>junit-vintage-engine</artifactId>
+        <version>${junit.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
-
-  <dependencies>
-    <!-- Maven plugin API (provided by the running Maven at execution time). -->
-    <dependency>
-      <groupId>org.apache.maven</groupId>
-      <artifactId>maven-plugin-api</artifactId>
-      <version>${maven.api.version}</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven</groupId>
-      <artifactId>maven-core</artifactId>
-      <version>${maven.api.version}</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven.plugin-tools</groupId>
-      <artifactId>maven-plugin-annotations</artifactId>
-      <version>${maven.plugin.tools.version}</version>
-      <scope>provided</scope>
-    </dependency>
-    <!-- Incremental-build hook for m2e; a no-op default is supplied on the CLI. -->
-    <dependency>
-      <groupId>org.sonatype.plexus</groupId>
-      <artifactId>plexus-build-api</artifactId>
-      <version>0.0.7</version>
-    </dependency>
-
-    <!-- The generation engine's runtime: EMF codegen + core. Carried by the plugin so consuming projects need
-         none of it on their own classpath. (ECJ arrives transitively through codegen.ecore's jdt.core, for
-         compiling dynamic templates when Maven runs on a JRE.) -->
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.codegen</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.ecore</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.common</artifactId>
-    </dependency>
-
-    <!-- The tests are JUnit 3 style (junit.framework.TestCase); the vintage engine runs them on the JUnit
-         Platform. -->
-    <dependency>
-      <groupId>org.junit.vintage</groupId>
-      <artifactId>junit-vintage-engine</artifactId>
-      <version>${junit.version}</version>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
 
   <build>
     <plugins>
@@ -245,24 +200,7 @@
           </execution>
         </executions>
       </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-plugin-plugin</artifactId>
-        <version>${maven.plugin.tools.version}</version>
-        <configuration>
-          <goalPrefix>modelforge</goalPrefix>
-        </configuration>
-        <executions>
-          <execution>
-            <id>default-descriptor</id>
-            <phase>process-classes</phase>
-            <goals>
-              <goal>descriptor</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-      <!-- Ship a sources jar alongside the plugin, so IDEs can navigate into the mojos. -->
+      <!-- Ship a sources jar alongside each jar, so IDEs can navigate into the engine and the mojos. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-source-plugin</artifactId>
@@ -314,6 +252,11 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-clean-plugin</artifactId>
           <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-plugin-plugin</artifactId>
+          <version>${maven.plugin.tools.version}</version>
         </plugin>
         <plugin>
           <groupId>org.codehaus.mojo</groupId>

@@ -7,6 +7,12 @@ properties.
 
 ## [Unreleased]
 
+### Added
+- **`modelforge-core`, the generation engine as a plain library jar.** The build is now multi-module: a
+  `modelforge-parent` pom, `modelforge-core` (`GenerationEngine`, `IsolatedGeneration`,
+  `GenerationException`, with no Maven API) and `modelforge-maven-plugin`, which depends on it. The plugin's
+  coordinates, goals and parameters are unchanged. `IsolatedGeneration` is now public.
+
 ## [1.0.0] — unreleased
 
 The first release as a standalone project. ModelForge is the EMF code generator previously shipped inside

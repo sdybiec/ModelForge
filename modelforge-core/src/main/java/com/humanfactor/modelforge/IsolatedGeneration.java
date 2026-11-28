@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 
 /**
  * Runs {@link GenerationEngine#run} in a class loader that reloads EMF and the engine fresh from
- * the plugin's own jars, with only the JDK as parent — so the generator's process-global EMF
+ * the jars of a caller's class loader (for the Maven plugin, its own), with only the JDK as parent — so the generator's process-global EMF
  * statics ({@code URIConverter.URI_MAP}, package registries) are discarded with the loader after
  * each generation. This is what lets several genmodels be generated in one reactor (or the Maven
  * daemon) without cross-talk, and is shared by {@code generate} (one genmodel) and
@@ -19,13 +19,14 @@ import java.util.function.Consumer;
  *
  * <p>Config crosses the loader boundary as JDK types only, so there is no cast conflict.
  */
-final class IsolatedGeneration {
+public final class IsolatedGeneration {
 
 	private IsolatedGeneration() {
 	}
 
 	/**
-	 * @param pluginLoader   the plugin's own class loader (source of the EMF/engine jars).
+	 * @param pluginLoader   a {@link URLClassLoader} whose jars hold EMF and this engine; for the Maven plugin, its own
+	 *                       class loader.
 	 * @param genmodelPath   the {@code .genmodel} to generate from.
 	 * @param outputs        project type -> output directory.
 	 * @param forceOverwrite make read-only generated files writable and write them (see
@@ -37,19 +38,19 @@ final class IsolatedGeneration {
 	 * @throws GenerationException      on any generation error (unwrapped from reflection).
 	 * @throws IllegalStateException    if the plugin loader is not a {@link URLClassLoader}.
 	 */
-	static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
+	public static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
 			boolean forceOverwrite, Map<String, String> uriMappings) throws GenerationException {
 		return run(pluginLoader, genmodelPath, outputs, forceOverwrite, uriMappings, null, null);
 	}
 
-	static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
+	public static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
 			boolean forceOverwrite, Map<String, String> uriMappings, List<String> factories,
 			List<String> factoryClasspath) throws GenerationException {
 		return run(pluginLoader, genmodelPath, outputs, forceOverwrite, uriMappings, factories, factoryClasspath, false,
 				null);
 	}
 
-	static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
+	public static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
 			boolean forceOverwrite, Map<String, String> uriMappings, List<String> factories,
 			List<String> factoryClasspath, boolean ignoreDynamicTemplates, Consumer<String> warnings)
 			throws GenerationException {

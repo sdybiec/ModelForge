@@ -169,9 +169,10 @@ consuming module declares; both are on Maven Central in the 2.43.0 train (2.23.0
 
 | Piece | Role |
 |-------|------|
-| `GenerationEngine` | Plain library (no Maven/Eclipse API): loads the genmodel, URI-maps `platform:/plugin/org.eclipse.emf.ecore/model/Ecore.genmodel` (and `Ecore.ecore`) to the copies inside the ecore jar, routes the genmodel's output directories to the configured ones, registers the `GenModelGeneratorAdapterFactory`, and generates the requested project types. Snapshots/restores the global `URIConverter.URI_MAP` keys it adds, and throws on any ERROR diagnostic. |
+| `GenerationEngine` | In `modelforge-core`. Plain library (no Maven/Eclipse API): loads the genmodel, URI-maps `platform:/plugin/org.eclipse.emf.ecore/model/Ecore.genmodel` (and `Ecore.ecore`) to the copies inside the ecore jar, routes the genmodel's output directories to the configured ones, registers the `GenModelGeneratorAdapterFactory`, and generates the requested project types. Snapshots/restores the global `URIConverter.URI_MAP` keys it adds, and throws on any ERROR diagnostic. |
 | `GenerateMojo` / `GenerateAllMojo` | Bind to `generate-sources`, (optionally) register the output as a compile source root, do a staleness check, refresh the `BuildContext` (m2e), and, by default, run the engine in a **fresh, isolated class loader**. |
-| `GenerationException` | Checked failure carrying the underlying diagnostic/cause. |
+| `IsolatedGeneration` | In `modelforge-core`. Runs `GenerationEngine.run` in a fresh class loader over a given `URLClassLoader`'s jars. |
+| `GenerationException` | In `modelforge-core`. Checked failure carrying the underlying diagnostic/cause. |
 
 ### Class-loader isolation (the subtle part)
 
@@ -316,9 +317,35 @@ Goals, parameters and `emf.*` user properties are unchanged. ModelForge 1.0.0 al
 - **`fork`**: an out-of-process mode (separate JVM) would fully sidestep the static-state problem for extreme
   cases; the isolated class loader covers the common ones. Not yet implemented.
 
+## Using the engine as a library (`modelforge-core`)
+
+The engine the plugin runs is published on its own as a plain jar, `com.humanfactor.modelforge:modelforge-core`,
+with the EMF codegen runtime as its dependencies and no Maven API. Use it to generate from a program, a test, or
+another build tool:
+
+```xml
+<dependency>
+  <groupId>com.humanfactor.modelforge</groupId>
+  <artifactId>modelforge-core</artifactId>
+  <version>1.0.1</version>
+</dependency>
+```
+
+```java
+Map<String, String> outputs = Map.of(GenerationEngine.MODEL, "target/generated-sources/emf");
+List<String> written = GenerationEngine.run("model/MyModel.genmodel", outputs, true, null);
+```
+
+`GenerationEngine.run` mutates EMF's process-global statics, as the generator always does. To keep them out of a
+long-lived JVM, call `IsolatedGeneration.run` with a `URLClassLoader` whose jars hold `modelforge-core` and EMF:
+it runs the engine in a fresh loader and discards it afterwards. It is read from the same registry as the plugin
+(see *Installation*), as a `<repository>` rather than a `<pluginRepository>`.
+
 ## Building
 
-JDK 17+ and Maven 3.6.3+: `mvn verify`. Releasing is described in [RELEASING.md](RELEASING.md).
+JDK 17+ and Maven 3.6.3+: `mvn verify`. The build has two modules under the `modelforge-parent` pom:
+`modelforge-core` (the engine, with the tests and fixtures) and `modelforge-maven-plugin` (the goals). Each
+produces a jar and a sources jar in its `target/`. Releasing is described in [RELEASING.md](RELEASING.md).
 
 ## License
 
