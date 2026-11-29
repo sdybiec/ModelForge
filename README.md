@@ -42,6 +42,7 @@ ModelForge is published to GitHub Packages, which needs a token even to read: se
 | You want to… | Read |
 |---|---|
 | Add ModelForge to a build | [Install](docs/getting-started/installation.md) · [Your first generation](docs/getting-started/first-generation.md) |
+| Start from a project that works | [Examples](examples/README.md): four small projects CI builds and tests |
 | Find the setup for your project | [Use cases](docs/use-cases/index.md), starting with a decision tree |
 | Keep hand edits to generated code | [Generated sources or checked-in code](docs/use-cases/where-generated-code-lives.md) |
 | Generate edit and editor code | [Split model, edit and editor modules](docs/use-cases/split-modules.md) |

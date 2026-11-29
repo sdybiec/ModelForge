@@ -114,7 +114,7 @@ project declares like any other dependency:
 |---|---|---|
 | `MODEL` (always) | `org.eclipse.emf:org.eclipse.emf.ecore`, `org.eclipse.emf:org.eclipse.emf.common` | 2.40.0, 2.43.0 |
 | `MODEL`, when the genmodel's resource type is XMI or XML | `org.eclipse.emf:org.eclipse.emf.ecore.xmi` (the generated `*ResourceImpl` extends `XMIResourceImpl`) | 2.39.0 |
-| `EDIT` | `org.eclipse.emf:org.eclipse.emf.edit`, `org.eclipse.emf:org.eclipse.emf.ecore.edit` | 2.23.0, 2.15.0 |
+| `EDIT` | `org.eclipse.emf:org.eclipse.emf.edit`, and `org.eclipse.emf:org.eclipse.emf.ecore.edit` if the model refers to Ecore's own classes; also see [what the edit module needs](../use-cases/split-modules.md#what-the-edit-module-needs) | 2.23.0, 2.15.0 |
 
 All are on Maven Central.
 

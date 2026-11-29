@@ -16,9 +16,24 @@ The build has two modules under the `modelforge-parent` POM:
 Each produces a jar and a sources jar in its `target/`. CI runs the build on Linux and Windows. Releasing is
 described in [Releasing](../../RELEASING.md).
 
+## The examples
+
+`examples/` holds four standalone projects that use the plugin ([Examples](../getting-started/examples.md)). They
+are not part of the build above. CI's **examples** job installs the plugin from the commit, then builds and tests
+every example against it, on Linux and Windows:
+
+```bash
+mvn install -DskipTests
+version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+mvn -f examples/pom.xml verify -Dmodelforge.version="$version" -Demf.checkStaleness=false
+```
+
+On Linux it then checks that nothing under `examples/` changed: `library-checked-in` regenerated its committed code
+in place, and its `@generated NOT` edit must have survived with nothing else different.
+
 ## The docs site
 
-This site is built from `docs/`, plus the top-level `CHANGELOG.md` and `RELEASING.md`, with
+This site is built from `docs/`, plus `examples/README.md` and the top-level `CHANGELOG.md` and `RELEASING.md`, with
 [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/):
 
 ```bash
@@ -26,9 +41,12 @@ pip install -r tools/docs/requirements.txt
 mkdocs serve        # live preview at http://127.0.0.1:8000
 ```
 
-The build is strict: a broken link, a missing `#anchor`, a page left out of the nav, or a ModelForge version that
-is not the latest release in the changelog fails it. The **Docs** workflow runs it on every pull request and
-publishes the site to GitHub Pages from `main`.
+The build is strict: a broken link, a missing `#anchor`, a page left out of the nav, or a ModelForge version (in the
+docs, the README or an example's `modelforge.version`) that is not the latest release in the changelog fails it.
+So does a code block that has drifted from the example it shows: a block marked
+`<!-- example: examples/<path>#<section> -->` must match the lines between `docs:start <section>` and
+`docs:end <section>` in that file. The **Docs** workflow runs it on every pull request and publishes the site to
+GitHub Pages from `main`.
 
 ## License
 

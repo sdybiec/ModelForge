@@ -1,93 +1,84 @@
 # Your first generation
 
-This walks through generating the model code for a small Library model (books, writers and the library that
-holds them) and compiling it, in a project with no other code. It assumes you have done steps 1 and 2 of
-[Install](installation.md).
+This walks through generating the model code for a small Library model (libraries, the writers and the books they
+hold) and using it, in a project with no other code. It is the
+[`library-basic`](../../examples/library-basic/) example, which CI builds and tests on every change, so you can
+also just copy it. It assumes you have done steps 1 and 2 of [Install](installation.md).
 
 ## 1. Put the model in the project
 
-A genmodel and the `.ecore` it refers to, side by side. Here the genmodel's base package is
-`org.example.library` and its resource type XMI:
+A genmodel and the `.ecore` it refers to, side by side:
 
 ```text
-library-model/
+library-basic/
 ├── pom.xml
-└── model/
-    ├── library.ecore      ← the metamodel: Book, Writer, Library
-    └── library.genmodel   ← how to generate it
+├── model/
+│   ├── library.ecore      ← the metamodel: Library, Writer, Book, BookCategory
+│   └── library.genmodel   ← how to generate it: base package org.example, XMI resources
+└── src/test/java/…/LibraryRoundTripTest.java
 ```
 
-If you have a model already, use it. If not, the one above is in ModelForge's own test fixtures:
-[`library.ecore`](../../modelforge-core/src/test/resources/fixtures/library/library.ecore) and
-[`library.genmodel`](../../modelforge-core/src/test/resources/fixtures/library/library.genmodel).
+Use your own model, or the example's:
+[`library.ecore`](../../examples/library-basic/model/library.ecore) and
+[`library.genmodel`](../../examples/library-basic/model/library.genmodel).
 
-## 2. Add the plugin and the EMF runtime
+## 2. Add the EMF runtime and the plugin
 
+The dependencies are what the **generated** code compiles against. The generator itself is inside the plugin, so
+you declare none of it:
+
+<!-- example: examples/library-basic/pom.xml#dependencies -->
 ```xml
-<project>
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>org.example</groupId>
-  <artifactId>library-model</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
-
-  <properties>
-    <maven.compiler.release>17</maven.compiler.release>
-  </properties>
-
-  <dependencies> <!-- (1)! -->
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.ecore</artifactId>
-      <version>2.40.0</version>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.common</artifactId>
-      <version>2.43.0</version>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.emf</groupId>
-      <artifactId>org.eclipse.emf.ecore.xmi</artifactId> <!-- (2)! -->
-      <version>2.39.0</version>
-    </dependency>
-  </dependencies>
-
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>com.humanfactor.modelforge</groupId>
-        <artifactId>modelforge-maven-plugin</artifactId>
-        <version>1.0.3</version>
-        <executions>
-          <execution> <!-- (3)! -->
-            <goals><goal>generate</goal></goals>
-            <configuration>
-              <genmodel>${project.basedir}/model/library.genmodel</genmodel>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
-</project>
+<!-- What the generated code compiles against. The generator itself is inside the plugin. -->
+<dependency>
+  <groupId>org.eclipse.emf</groupId>
+  <artifactId>org.eclipse.emf.ecore</artifactId>
+  <version>2.40.0</version>
+</dependency>
+<dependency>
+  <groupId>org.eclipse.emf</groupId>
+  <artifactId>org.eclipse.emf.common</artifactId>
+  <version>2.43.0</version>
+</dependency>
+<!-- The genmodel's resource type is XMI: the generated LibraryResourceImpl extends XMIResourceImpl. -->
+<dependency>
+  <groupId>org.eclipse.emf</groupId>
+  <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+  <version>2.39.0</version>
+</dependency>
 ```
 
-1.  What the **generated** code compiles against. The generator itself is inside the plugin: you declare none of
-    it.
-2.  Because this genmodel's resource type is XMI: the generated `LibraryResourceImpl` extends `XMIResourceImpl`.
-3.  No `<phase>`: `generate` binds to `generate-sources`, so it runs before `compile`. With no `projectTypes` it
-    generates `MODEL` code only.
+Then the plugin, under `<build><plugins>`:
 
-The `<pluginRepositories>` entry from [Install](installation.md#2-add-the-registry-and-modelforge) goes in this POM
-too.
+<!-- example: examples/library-basic/pom.xml#plugin -->
+```xml
+<plugin>
+  <groupId>com.humanfactor.modelforge</groupId>
+  <artifactId>modelforge-maven-plugin</artifactId>
+  <version>1.0.3</version>
+  <executions>
+    <execution>
+      <!-- No <phase>: generate binds to generate-sources, so it runs before compile. -->
+      <goals><goal>generate</goal></goals>
+      <configuration>
+        <genmodel>${project.basedir}/model/library.genmodel</genmodel>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+```
+
+With no `projectTypes` it generates `MODEL` code only. The `<pluginRepositories>` entry from
+[Install](installation.md#2-add-the-registry-and-modelforge) goes in the POM too. The whole file:
+[`examples/library-basic/pom.xml`](../../examples/library-basic/pom.xml).
 
 ## 3. Build
 
 ```console
 $ mvn compile
-[INFO] --- modelforge:1.0.3:generate (default) @ library-model ---
-[INFO] Generating EMF model code from library.genmodel for [MODEL] into [.../library-model/target/generated-sources/emf]
-[INFO] Generated 19 file(s).
+[INFO] --- modelforge:1.0.3:generate (default) @ library-basic ---
+[INFO] Generating EMF model code from library.genmodel for [MODEL] into [.../library-basic/target/generated-sources/emf]
+[INFO] Generated 15 file(s).
 [INFO] Compiling 15 source files with javac [debug release 17] to target/classes
 [INFO] BUILD SUCCESS
 ```
@@ -96,29 +87,50 @@ The generated code went to `target/generated-sources/emf`, which ModelForge regi
 `javac` compiled it with no further configuration:
 
 ```text
-target/generated-sources/emf/
-├── org/example/library/library100/
-│   ├── Book, BookCategory, Library, Writer     ← interfaces and enum
-│   ├── LibraryFactory, LibraryPackage          ← factory and metamodel
-│   ├── impl/   BookImpl, LibraryImpl, WriterImpl,
-│   │           LibraryFactoryImpl, LibraryPackageImpl
-│   └── util/   LibraryAdapterFactory, LibrarySwitch,
-│               LibraryResourceFactoryImpl, LibraryResourceImpl
-└── META-INF/, build.properties,
-    plugin.properties, plugin.xml               ← Eclipse plug-in files
+target/generated-sources/emf/org/example/library/
+├── Book, BookCategory, Library, Writer     ← interfaces and enum
+├── LibraryFactory, LibraryPackage          ← factory and metamodel
+├── impl/   BookImpl, LibraryImpl, WriterImpl,
+│           LibraryFactoryImpl, LibraryPackageImpl
+└── util/   LibraryAdapterFactory, LibrarySwitch,
+            LibraryResourceFactoryImpl, LibraryResourceImpl
 ```
 
-The generator also writes the plug-in files EMF would put in an Eclipse project. A plain Maven build ignores them;
-they matter only if you also ship the model as an OSGi bundle.
+The package is `org.example.library`: the genmodel's base package, then the `.ecore`'s package name.
 
-The package is `org.example.library.library100`: the genmodel's base package, then the `.ecore`'s package name.
+!!! tip "Only Java, no Eclipse plug-in files"
+    This genmodel sets no `modelPluginID`, so EMF generates the Java alone. With one, it also writes the files
+    an Eclipse plug-in project needs (`plugin.xml`, `plugin.properties`, `build.properties`,
+    `META-INF/MANIFEST.MF`) beside the code: harmless in `target/`, clutter in `src/main/java`. Keep
+    `modelPluginID` if you ship the model as an OSGi bundle, or generate edit code: EMF generates no edit code
+    without it ([Split modules](../use-cases/split-modules.md)).
 
-## 4. Build again
+## 4. Use it
+
+The generated API is ordinary Java. The example's test builds a library, saves it as XMI with the generated
+resource factory, and loads it back:
+
+```java
+Library library = LibraryFactory.eINSTANCE.createLibrary();
+library.setName("City Library");
+Writer writer = LibraryFactory.eINSTANCE.createWriter();
+writer.setName("Ursula K. Le Guin");
+Book book = LibraryFactory.eINSTANCE.createBook();
+book.setTitle("The Dispossessed");
+book.setAuthor(writer); // the opposite end, writer.getBooks(), is kept in step
+library.getWriters().add(writer);
+library.getBooks().add(book);
+```
+
+The whole test: [`LibraryRoundTripTest`](../../examples/library-basic/src/test/java/org/example/library/LibraryRoundTripTest.java).
+
+## 5. Build again
 
 ```console
 $ mvn compile
-[INFO] --- modelforge:1.0.3:generate (default) @ library-model ---
+[INFO] --- modelforge:1.0.3:generate (default) @ library-basic ---
 [INFO] EMF model code is up to date (genmodel older than generated sources); skipping.
+[INFO] Nothing to compile - all classes are up to date.
 ```
 
 Nothing in the model changed, so nothing is generated. Change the `.ecore` or the `.genmodel` and the next build
@@ -129,5 +141,6 @@ regenerates. To force it, delete `target/generated-sources/emf` or run with `-De
 
 - To customize generated methods and keep the changes across regenerations, generate into `src/main/java`:
   [Generated sources or checked-in code](../use-cases/where-generated-code-lives.md).
-- For the edit and editor code too: [Split model, edit and editor modules](../use-cases/split-modules.md).
+- For the edit code too: [Split model, edit and editor modules](../use-cases/split-modules.md).
+- The other examples: [Examples](examples.md).
 - Every parameter: [`modelforge:generate`](../reference/generate.md).

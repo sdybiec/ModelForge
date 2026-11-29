@@ -20,25 +20,41 @@ EMF's own extension points such as a custom `ResourceFactory`.
 
 ## In `src/main/java`: generate once, then evolve the code
 
-Point `outputDirectory` at the source tree and stop ModelForge adding it as a source folder (it already is one):
+Point `outputDirectory` at the source tree and stop ModelForge adding it as a source folder (it already is one).
+This is the [`library-checked-in`](../../examples/library-checked-in/) example:
 
+<!-- example: examples/library-checked-in/pom.xml#plugin -->
 ```xml
-<configuration>
-  <genmodel>${project.basedir}/model/library.genmodel</genmodel>
-  <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
-  <addCompileSourceRoot>false</addCompileSourceRoot>
-</configuration>
+<plugin>
+  <groupId>com.humanfactor.modelforge</groupId>
+  <artifactId>modelforge-maven-plugin</artifactId>
+  <version>1.0.3</version>
+  <executions>
+    <execution>
+      <goals><goal>generate</goal></goals>
+      <configuration>
+        <genmodel>${project.basedir}/model/library.genmodel</genmodel>
+        <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
+        <addCompileSourceRoot>false</addCompileSourceRoot>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
 ```
 
 Commit the generated code. From then on each regeneration is **merged** into your files by JMerge, member by
-member, according to each member's `@generated` tag:
+member, according to each member's `@generated` tag. In the example's
+[`BookImpl`](../../examples/library-checked-in/src/main/java/org/example/library/impl/BookImpl.java):
 
 ```java
 /**
  * <!-- begin-user-doc -->
+ * A book with no title reads as "(untitled)". A hand edit: marked {@code @generated NOT}, so JMerge keeps it
+ * when the model is generated again.
  * <!-- end-user-doc -->
  * @generated NOT
  */
+@Override
 public String getTitle() { // (1)!
     return title == null ? "(untitled)" : title;
 }
@@ -48,8 +64,12 @@ public String getTitle() { // (1)!
  * <!-- end-user-doc -->
  * @generated
  */
-public int getPages() { // (2)!
-    return pages;
+@Override
+public void setTitle(String newTitle) { // (2)!
+    String oldTitle = title;
+    title = newTitle;
+    if (eNotificationRequired())
+        eNotify(new ENotificationImpl(this, Notification.SET, LibraryPackage.BOOK__TITLE, oldTitle, title));
 }
 ```
 
@@ -57,12 +77,24 @@ public int getPages() { // (2)!
 2.  Still `@generated`: the generator's. Any change you make here is replaced by the generated body the next time
     the model is generated.
 
-That is what happens on a real run: with `getTitle()` marked `@generated NOT` and an edit to `getPages()` left
-`@generated`, a regeneration kept `getTitle()` and put `getPages()` back, and reported the one file it changed:
+### Proven on every change
+
+CI regenerates the example in place (`-Demf.checkStaleness=false`, so it runs although the code is newer than the
+model), runs its test, which expects an untitled book to read `(untitled)`, and then checks that `src/main/java` is
+exactly as committed:
 
 ```console
-[INFO] Generating EMF model code from library.genmodel for [MODEL] into [.../src/main/java]
+[INFO] Generating EMF model code from library.genmodel for [MODEL] into [.../library-checked-in/src/main/java]
+[INFO] Generated 0 file(s).
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+```
+
+`Generated 0 file(s)`: the merge produced what was already there, so nothing was written. Take the `NOT` away and
+the same run restores the generated body, writes one file, and the test fails:
+
+```console
 [INFO] Generated 1 file(s).
+[ERROR]   HandEditTest.aBookWithNoTitleIsUntitled:16 expected: <(untitled)> but was: <null>
 ```
 
 !!! tip "Mark it before you change it"
@@ -77,6 +109,10 @@ That is what happens on a real run: with `getTitle()` marked `@generated NOT` an
 Members you add yourself (a new method or field with no `@generated` tag) are kept too. Text between
 `<!-- begin-user-doc -->` and `<!-- end-user-doc -->` in a generated Javadoc is kept as well, so you can document a
 member without taking it over.
+
+!!! tip "Keep Eclipse's plug-in files out of `src/main/java`"
+    A genmodel with a `modelPluginID` also generates `plugin.xml`, `plugin.properties`, `build.properties` and
+    `META-INF/MANIFEST.MF` into the output directory. The example's genmodel sets none, so only Java is generated.
 
 ## Moving from one to the other
 

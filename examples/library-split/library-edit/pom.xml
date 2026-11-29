@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.example</groupId>
+    <artifactId>library-split</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>library-edit</artifactId>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.example</groupId>
+      <artifactId>library-model</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.edit</artifactId>
+    </dependency>
+    <!-- docs:start compile-only -->
+    <!-- Only to compile the generated LibraryEditPlugin: see the parent POM. -->
+    <dependency>
+      <groupId>org.eclipse.platform</groupId>
+      <artifactId>org.eclipse.core.runtime</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.platform</groupId>
+      <artifactId>org.eclipse.osgi</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <!-- docs:end compile-only -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- docs:start resources -->
+    <!-- The item providers read their labels from the generated plugin.properties and their icons from icons/:
+         ship both, beside the classes. -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <directory>${project.build.directory}/generated-sources/emf</directory>
+        <includes>
+          <include>plugin.properties</include>
+          <include>icons/**</include>
+        </includes>
+      </resource>
+    </resources>
+    <!-- docs:end resources -->
+    <plugins>
+      <plugin>
+        <groupId>com.humanfactor.modelforge</groupId>
+        <artifactId>modelforge-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals><goal>generate</goal></goals>
+            <!-- docs:start edit -->
+            <configuration>
+              <genmodel>${project.basedir}/../library-model/model/library.genmodel</genmodel>
+              <projectTypes>
+                <projectType>EDIT</projectType>
+              </projectTypes>
+              <editOutputDirectory>${project.build.directory}/generated-sources/emf</editOutputDirectory>
+            </configuration>
+            <!-- docs:end edit -->
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
