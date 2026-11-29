@@ -14,7 +14,7 @@ check, and class-loader isolation.
 <plugin>
   <groupId>com.humanfactor.modelforge</groupId>
   <artifactId>modelforge-maven-plugin</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
   <executions>
     <execution>
       <goals><goal>generate</goal></goals>
@@ -41,8 +41,14 @@ reproducibly.
 
 ## Installation
 
-ModelForge is published to this repository's **GitHub Packages** Maven registry. GitHub Packages needs a token
-even to read, so:
+ModelForge publishes two artifacts to this repository's **GitHub Packages** Maven registry, at the same version:
+
+| Artifact | What it is | Add it as |
+|----------|------------|-----------|
+| `com.humanfactor.modelforge:modelforge-maven-plugin` | the Maven goals | a `<plugin>` |
+| `com.humanfactor.modelforge:modelforge-core` | the generation engine as a plain library jar | a `<dependency>` |
+
+GitHub Packages needs a token even to read, so first, for either one:
 
 1. In `~/.m2/settings.xml`, add a server with a GitHub personal access token that has the `read:packages` scope
    (in CI, the workflow's `GITHUB_TOKEN` works):
@@ -57,7 +63,11 @@ even to read, so:
    </servers>
    ```
 
-2. In your `pom.xml`, add the registry as a **plugin** repository. The `<id>` must match the server's:
+Then, in your `pom.xml`, add the registry for what you use. Maven reads plugins and dependencies from separate
+repository lists, so the plugin needs a `<pluginRepository>` and `modelforge-core` a `<repository>`. Either way the
+`<id>` must match the server's.
+
+2. **The plugin:** add the registry as a plugin repository, then the `<plugin>` entry at the top of this README:
 
    ```xml
    <pluginRepositories>
@@ -68,10 +78,37 @@ even to read, so:
    </pluginRepositories>
    ```
 
-The EMF runtime ModelForge carries resolves from Maven Central.
+   To call goals by prefix from the command line (`mvn modelforge:generate-all`) rather than by full coordinates,
+   also add `<pluginGroups><pluginGroup>com.humanfactor.modelforge</pluginGroup></pluginGroups>` to `settings.xml`.
 
-To call goals by prefix from the command line (`mvn modelforge:generate-all`) rather than by full coordinates,
-also add `<pluginGroups><pluginGroup>com.humanfactor.modelforge</pluginGroup></pluginGroups>` to `settings.xml`.
+3. **`modelforge-core`:** add the registry as a repository, then the dependency:
+
+   ```xml
+   <repositories>
+     <repository>
+       <id>github-modelforge</id>
+       <url>https://maven.pkg.github.com/sdybiec/ModelForge</url>
+     </repository>
+   </repositories>
+
+   <dependencies>
+     <dependency>
+       <groupId>com.humanfactor.modelforge</groupId>
+       <artifactId>modelforge-core</artifactId>
+       <version>1.0.1</version>
+     </dependency>
+   </dependencies>
+   ```
+
+   Its POM names `modelforge-parent`, which Maven fetches from the same repository. See
+   *Using the engine as a library* for the API.
+
+Both bring in the EMF runtime, which resolves from Maven Central.
+
+**Without Maven.** Each [GitHub release](https://github.com/sdybiec/ModelForge/releases) has
+`modelforge-core-X.Y.Z.jar` and `modelforge-maven-plugin-X.Y.Z.jar` attached, with their sources jars, so they can be
+downloaded without a token. The core jar holds only ModelForge's own classes: put the EMF 2.43.0 train beside it on
+the class path (`org.eclipse.emf.codegen.ecore 2.43.0` and what it depends on; see *EMF baseline*).
 
 ## Goal & parameters — `modelforge:generate`
 
@@ -339,8 +376,9 @@ List<String> written = GenerationEngine.run("model/MyModel.genmodel", outputs, t
 
 `GenerationEngine.run` mutates EMF's process-global statics, as the generator always does. To keep them out of a
 long-lived JVM, call `IsolatedGeneration.run` with a `URLClassLoader` whose jars hold `modelforge-core` and EMF:
-it runs the engine in a fresh loader and discards it afterwards. It is read from the same registry as the plugin
-(see *Installation*), as a `<repository>` rather than a `<pluginRepository>`.
+it runs the engine in a fresh loader and discards it afterwards.
+
+To add it to a build, see *Installation*, step 3.
 
 ## Building
 
