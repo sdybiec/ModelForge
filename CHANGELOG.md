@@ -7,6 +7,8 @@ properties.
 
 ## [Unreleased]
 
+## [1.0.2] — 2026-11-29
+
 ### Changed
 - **The Eclipse platform under the generator is pinned in full.** Only `core.runtime` and `core.resources`
   were pinned; EMF's POMs declare the rest of the platform (`jdt.core`, `jdt.launching`, `text`,
@@ -85,6 +87,7 @@ The first release as a standalone project. ModelForge is the EMF code generator 
 - **`uriMappings` could not be written**: it is now a `Properties`, written as
   `<property><name>…</name><value>…</value></property>`.
 
-[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/sdybiec/ModelForge/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/sdybiec/ModelForge/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/sdybiec/ModelForge/releases/tag/v1.0.0
