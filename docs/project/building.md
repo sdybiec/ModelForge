@@ -48,6 +48,21 @@ So does a code block that has drifted from the example it shows: a block marked
 `docs:end <section>` in that file. The **Docs** workflow runs it on every pull request and publishes the site to
 GitHub Pages from `main`.
 
+### The parameter tables
+
+The tables on the [`generate`](../reference/generate.md) and [`generate-all`](../reference/generate-all.md) pages
+are generated from the plugin descriptor, which maven-plugin-plugin writes from the goals' `@Parameter` annotations
+and Javadoc. To change a parameter's description, edit its Javadoc in `GenerateMojo` or `GenerateAllMojo`, then:
+
+```bash
+mvn -pl modelforge-maven-plugin -am process-classes -DskipTests
+python tools/docs/plugin_params.py
+```
+
+The tables are committed between `<!-- parameters:start -->` and `<!-- parameters:end -->`, so they read on GitHub
+too. The docs build checks them against the descriptor and fails if one is out of date. The **Docs** workflow
+builds the descriptor first; a local `mkdocs serve` without one skips that check.
+
 ## License
 
 [Eclipse Public License 2.0](../../LICENSE). ModelForge runs the Eclipse EMF code generator; Eclipse and EMF are

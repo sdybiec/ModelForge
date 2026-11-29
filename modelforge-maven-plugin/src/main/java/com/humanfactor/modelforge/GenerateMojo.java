@@ -56,7 +56,10 @@ public class GenerateMojo extends AbstractMojo {
 	@Parameter(property = "emf.testsOutputDirectory", defaultValue = "${project.build.directory}/generated-sources/emf-tests")
 	private File testsOutputDirectory;
 
-	/** Project types to generate: MODEL, EDIT, EDITOR, TESTS. */
+	/**
+	 * Project types to generate: any of {@code MODEL}, {@code EDIT}, {@code EDITOR}
+	 * and {@code TESTS}, each written to its own output directory.
+	 */
 	@Parameter(property = "emf.projectTypes", defaultValue = "MODEL")
 	private String[] projectTypes;
 
@@ -103,17 +106,21 @@ public class GenerateMojo extends AbstractMojo {
 	/**
 	 * Jars or class directories the {@link #generatorAdapterFactories} are loaded
 	 * from, besides the plugin's dependencies — for example
-	 * {@code ${project.build.outputDirectory}}, to use factories the same project
+	 * <code>${project.build.outputDirectory}</code>, to use factories the same project
 	 * compiles (bind the execution to {@code process-classes} so they exist).
 	 */
 	@Parameter
 	private List<File> generatorClasspath;
 
-	/** Register {@link #outputDirectory} as a compile source root. */
+	/** Register each requested project type's output directory as a compile source root. */
 	@Parameter(property = "emf.addCompileSourceRoot", defaultValue = "true")
 	private boolean addCompileSourceRoot;
 
-	/** Skip regeneration when the outputs are newer than the genmodel. */
+	/**
+	 * Skip generation when every requested output directory holds {@code .java}
+	 * files newer than the genmodel and its sibling {@code .ecore}. A missing or
+	 * empty output directory counts as out of date.
+	 */
 	@Parameter(property = "emf.checkStaleness", defaultValue = "true")
 	private boolean checkStaleness;
 
