@@ -7,6 +7,13 @@ properties.
 
 ## [Unreleased]
 
+### Changed
+- **ModelForge is on Maven Central**, from 1.0.4: a build needs no `<repository>` entry and no token. The Install
+  page, the README and the examples now say so; Install keeps the GitHub Packages setup, in a note, for 1.0.0 to
+  1.0.3, which are only there. The examples build on their own with JDK 17 and Maven.
+- **The docs home page shows the CI badge**, under the tagline, now that the repository is public and the badge
+  loads for everyone.
+
 ## [1.0.4] — 2026-11-29
 
 ### Added

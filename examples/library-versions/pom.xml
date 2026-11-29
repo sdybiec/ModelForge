@@ -4,9 +4,7 @@
   generate-all from src/main/resources/model, each in its own isolated run.
   Docs: https://sdybiec.github.io/ModelForge/use-cases/several-genmodels/
 
-  ModelForge resolves from its GitHub Packages registry, which needs a token: add the <pluginRepository> and the
-  settings.xml server from https://sdybiec.github.io/ModelForge/getting-started/installation/ to build this
-  project on its own.
+  ModelForge and EMF resolve from Maven Central, so this project builds on its own with JDK 17 and Maven.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">

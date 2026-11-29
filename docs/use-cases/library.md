@@ -2,7 +2,7 @@
 
 The engine the plugin runs is published on its own as a plain jar, `com.humanfactor.modelforge:modelforge-core`,
 with the EMF codegen runtime as its dependencies and no Maven API. Use it to generate from a program, a test, or
-another build tool. To add it to a build, see [Install](../getting-started/installation.md#2-add-the-registry-and-modelforge),
+another build tool. To add it to a build, see [Install](../getting-started/installation.md#1-add-modelforge),
 the *engine as a library* tab.
 
 ```java

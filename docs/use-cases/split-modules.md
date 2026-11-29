@@ -41,7 +41,7 @@ flowchart LR
     ```
 
     It depends on `org.eclipse.emf.ecore`, `org.eclipse.emf.common` and, for XMI resources,
-    `org.eclipse.emf.ecore.xmi`, as in [Install](../getting-started/installation.md#3-declare-the-emf-runtime-your-generated-code-uses).
+    `org.eclipse.emf.ecore.xmi`, as in [Install](../getting-started/installation.md#2-declare-the-emf-runtime-your-generated-code-uses).
 
 === "library-edit"
 
