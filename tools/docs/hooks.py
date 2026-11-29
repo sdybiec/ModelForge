@@ -14,11 +14,15 @@ changing them:
   build.
 * It also checks that every ModelForge <version> a page, the README or an example project shows is the latest
   release in CHANGELOG.md, so a release cannot leave the docs telling people to use the previous one.
+* The reference pages' parameter tables must be what tools/docs/plugin_params.py generates from the plugin
+  descriptor. Without a built descriptor the check is skipped, unless MODELFORGE_DOCS_REQUIRE_DESCRIPTOR is set,
+  as the Docs workflow sets it; then a missing descriptor fails the build too.
 * A code block marked <!-- example: examples/<path>#<section> --> must match that section of the example file,
   between its "docs:start <section>" and "docs:end <section>" lines. The examples are built and tested in CI, so
   the code the docs show is code that works. The pages keep their own copy, so they still read on GitHub.
 """
 
+import importlib.util
 import logging
 import os
 import posixpath
@@ -28,6 +32,18 @@ from urllib.parse import unquote
 from mkdocs.structure.files import File
 
 log = logging.getLogger("mkdocs.hooks.modelforge")
+
+
+def _load_plugin_params():
+    # A sibling module, loaded by path: MkDocs loads hooks by path too, so tools/docs is not on sys.path.
+    spec = importlib.util.spec_from_file_location(
+        "plugin_params", os.path.join(os.path.dirname(os.path.abspath(__file__)), "plugin_params.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+plugin_params = _load_plugin_params()
 
 REPO_URL = "https://github.com/sdybiec/ModelForge"
 BRANCH = "main"
@@ -81,8 +97,21 @@ def _example_poms(root):
             yield os.path.join(dirpath, "pom.xml")
 
 
+def _check_parameter_tables(root):
+    descriptor = plugin_params.load(root)
+    if descriptor is None:
+        message = ("No %s, so the parameter tables were not checked against it. Build it with: %s"
+                   % (plugin_params.DESCRIPTOR, plugin_params.BUILD_COMMAND))
+        (log.warning if os.environ.get("MODELFORGE_DOCS_REQUIRE_DESCRIPTOR") else log.info)(message)
+        return
+    for page, goal in plugin_params.stale_pages(root, descriptor):
+        log.warning("%s: the %s parameter table is not what the plugin descriptor gives. Regenerate it with: "
+                    "python tools/docs/plugin_params.py", page, goal)
+
+
 def on_files(files, config):
     root = _repo_root(config)
+    _check_parameter_tables(root)
     with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
         _check_versions(f.read(), "README.md", root)
     latest = _latest_release(root)

@@ -41,10 +41,22 @@ properties.
   icons as resources. The walk-through notes that a genmodel with no `modelPluginID` generates Java only, with no
   Eclipse plug-in files.
 
+- **The reference pages' parameter tables are generated from the plugin descriptor**, that is, from each goal's
+  `@Parameter` annotations and Javadoc, by `tools/docs/plugin_params.py`, so they list exactly what the plugin
+  accepts: each parameter's type, its `-D` property, its default and its description. The docs build fails if a
+  table is out of date; the **Docs** workflow builds the descriptor first.
+
 ### Changed
 - The README's examples name 1.0.3, the latest release.
 - **The POMs' project URL is the docs site**, https://sdybiec.github.io/ModelForge/, so Maven Central and IDEs
   link there. The `<scm>` URL stays the GitHub repository.
+
+### Fixed
+- The `generate` goal's parameter descriptions (as `mvn help:describe` and the docs show them):
+  `generatorClasspath`'s example rendered as `${project.build.outputDirectory</code>}`; `addCompileSourceRoot` said
+  it registers `outputDirectory`, though it registers every requested project type's output directory;
+  `checkStaleness` left out the sibling `.ecore` and that a missing or empty output directory counts as out of date;
+  `projectTypes` did not say each type goes to its own directory.
 
 ## [1.0.3] — 2026-11-29
 

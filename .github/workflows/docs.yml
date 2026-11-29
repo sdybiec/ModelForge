@@ -1,6 +1,8 @@
 # Builds the docs site (mkdocs.yml) in strict mode, and publishes it to GitHub Pages
 # (https://sdybiec.github.io/ModelForge/) from main. The build fails on a broken link, a missing #anchor, a page left
-# out of the nav, or a ModelForge version in the docs or README that is not the latest release in CHANGELOG.md.
+# out of the nav, a ModelForge version in the docs, README or examples that is not the latest release in
+# CHANGELOG.md, a code block that differs from the example it shows, or a reference page's parameter table that is
+# not what the plugin descriptor (built here first) gives.
 # A pull request only builds; its site is kept as the docs-site artifact for review. It runs on every change, not
 # only docs/ ones, because the docs link into the source tree. Publishing needs Settings > Pages > Source set to
 # "GitHub Actions".
@@ -26,7 +28,17 @@ jobs:
           cache: pip
           cache-dependency-path: tools/docs/requirements.txt
       - run: pip install -r tools/docs/requirements.txt
+      # The plugin descriptor the reference pages' parameter tables are generated from.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build the plugin descriptor
+        run: mvn -B -ntp -q -Dstyle.color=never -pl modelforge-maven-plugin -am process-classes -DskipTests
       - run: mkdocs build --strict
+        env:
+          MODELFORGE_DOCS_REQUIRE_DESCRIPTOR: 'true'
       - if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
