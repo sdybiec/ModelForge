@@ -1,0 +1,74 @@
+name: Release assets
+
+# Attaches the built jars to a GitHub release, beside the source archives GitHub adds by itself:
+#   modelforge-core-X.Y.Z.jar            the generation engine as a plain library jar
+#   modelforge-maven-plugin-X.Y.Z.jar    the Maven plugin
+# plus each one's -sources.jar. These are the same builds the Release workflow publishes to GitHub
+# Packages; modelforge-core's EMF dependencies are not inside it (resolve them from Maven Central).
+#
+# Runs when a release is published. To attach (or re-attach) the jars to an existing release, run it
+# by hand from main with that release's tag; it builds the tagged commit, not main.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the jars to, e.g. v1.0.1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-assets-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    name: Attach jars to the release
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check the tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '${TAG}' is not vX.Y.Z."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build the jars
+        run: |
+          # The tagged commit's pom must carry the tag's version, or the jars would be named for another.
+          POM_VERSION=$(mvn -B -q -N help:evaluate -Dexpression=release.version -DforceStdout)
+          if [ "v${POM_VERSION}" != "$TAG" ]; then
+            echo "::error::The pom at ${TAG} has release.version ${POM_VERSION}, not ${TAG#v}."
+            exit 1
+          fi
+          # Tests run in ci.yml on every push; this builds the release as published.
+          mvn -B -ntp -Dstyle.color=never -Prelease -DskipTests package
+          echo "VERSION=${POM_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$TAG" --clobber \
+            "modelforge-core/target/modelforge-core-${VERSION}.jar" \
+            "modelforge-core/target/modelforge-core-${VERSION}-sources.jar" \
+            "modelforge-maven-plugin/target/modelforge-maven-plugin-${VERSION}.jar" \
+            "modelforge-maven-plugin/target/modelforge-maven-plugin-${VERSION}-sources.jar"
