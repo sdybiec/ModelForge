@@ -31,6 +31,11 @@ Then `mvn compile`: the model code is generated into `target/generated-sources/e
 your sources. [Install it](getting-started/installation.md), then take
 [your first generation](getting-started/first-generation.md) step by step.
 
+<div class="mf-cast" data-cast="assets/casts/generation-run.cast">
+<a href="https://sdybiec.github.io/ModelForge/getting-started/first-generation/#see-it-run">▶ Watch a generation
+run</a>: a terminal recording of ModelForge generating and compiling a model's code (plays on the docs site).
+</div>
+
 ```mermaid
 flowchart LR
   G[".genmodel<br/>+ .ecore"] --> M["mvn compile"]

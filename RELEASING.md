@@ -37,6 +37,9 @@ no registry and no token; see [Publish to Maven Central](#publish-to-maven-centr
    publish the validated deployment in the Central Portal; see [Publish to Maven Central](#publish-to-maven-central).
 6. **Back to development.** Bump `release.version` to the next version and commit, so development builds
    stop reusing the released number.
+7. **Re-record the docs' terminal recording**, which shows the plugin version it ran with:
+   `tools/docs/recording/record.sh` (see [Building](docs/project/building.md#the-terminal-recording)), then commit
+   `docs/assets/casts/generation-run.cast`. It needs the new release resolvable, so it comes after publishing.
 
 ## Bump EMF
 

@@ -58,9 +58,10 @@ GENERATED = {
 _SITE_PAGE_FOR = {repo: site for site, repo in GENERATED.items()}
 _SITE_PAGE_FOR["README.md"] = "index.md"
 
-# Markdown links/images: [text](target) or ![alt](target "title"), and HTML src/href/srcset attributes.
+# Markdown links/images: [text](target) or ![alt](target "title"), and HTML src/href/srcset attributes, and the
+# data-cast of a terminal recording.
 _MD_LINK = re.compile(r'(\]\()(<?)([^)\s>]+)(>?)((?:\s+"[^"]*")?\))')
-_HTML_ATTR = re.compile(r'(\b(?:src|href|srcset)=")([^"]+)(")')
+_HTML_ATTR = re.compile(r'(\b(?:src|href|srcset|data-cast)=")([^"]+)(")')
 _FENCE = re.compile(r'^\s*(```|~~~)')
 
 # A ModelForge artifact's <version> in a POM snippet, and the newest dated section of the changelog.
