@@ -26,6 +26,11 @@ properties.
 - **The Release workflow published whatever version was typed.** A `v1.0.1` override published `v1.0.1`
   artifacts. A version override must now be plain `X.Y.Z`; anything else, a leading `v` included, fails the
   run before publishing.
+- **The README's installation steps did not work for `modelforge-core`.** They added the registry only as a
+  `<pluginRepository>`, which Maven does not use for dependencies, so `modelforge-core` did not resolve. The
+  Installation section now covers both artifacts: the plugin through `<pluginRepositories>` and
+  `modelforge-core` through `<repositories>`, plus the jars attached to each GitHub release for use without
+  Maven. Its plugin example now names 1.0.1.
 
 ## [1.0.1] — 2026-11-28
 
