@@ -32,8 +32,6 @@ public final class IsolatedGeneration {
 	 * @param forceOverwrite make read-only generated files writable and write them (see
 	 *                       {@link GenerationEngine#run(String, Map, boolean, Map)}).
 	 * @param uriMappings    extra {@code sourceURI -> targetURI} mappings (may be null).
-	 * @param factories      generator adapter factories to use in place of EMF's (may be null).
-	 * @param factoryClasspath jars or class directories the factories load from (may be null).
 	 * @return the paths written this run.
 	 * @throws GenerationException      on any generation error (unwrapped from reflection).
 	 * @throws IllegalStateException    if the plugin loader is not a {@link URLClassLoader}.
@@ -43,6 +41,13 @@ public final class IsolatedGeneration {
 		return run(pluginLoader, genmodelPath, outputs, forceOverwrite, uriMappings, null, null);
 	}
 
+	/**
+	 * As {@link #run(ClassLoader, String, Map, boolean, Map)}, generating through other generator adapter factories.
+	 *
+	 * @param factories        generator adapter factories to use in place of EMF's (may be null); see
+	 *                         {@link GenerationEngine#run(String, Map, boolean, Map, List, List)}.
+	 * @param factoryClasspath jars or class directories the factories load from (may be null).
+	 */
 	public static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
 			boolean forceOverwrite, Map<String, String> uriMappings, List<String> factories,
 			List<String> factoryClasspath) throws GenerationException {
@@ -50,6 +55,15 @@ public final class IsolatedGeneration {
 				null);
 	}
 
+	/**
+	 * As {@link #run(ClassLoader, String, Map, boolean, Map, List, List)}, choosing how a genmodel with
+	 * {@code dynamicTemplates} is generated.
+	 *
+	 * @param ignoreDynamicTemplates {@code false} compiles such a genmodel's templates before anything is written;
+	 *                               {@code true} generates from the precompiled templates instead; see
+	 *                               {@link GenerationEngine#run(String, Map, boolean, Map, List, List, boolean, Consumer)}.
+	 * @param warnings               receives a warning when the attribute is ignored (may be null).
+	 */
 	public static List<String> run(ClassLoader pluginLoader, String genmodelPath, Map<String, String> outputs,
 			boolean forceOverwrite, Map<String, String> uriMappings, List<String> factories,
 			List<String> factoryClasspath, boolean ignoreDynamicTemplates, Consumer<String> warnings)
