@@ -12,8 +12,11 @@ changing them:
   as it is, so the strict build reports it. MkDocs does not touch raw HTML (<img src=...>), so a site link there is
   resolved here, against the page's URL, and checked here: a missing target is a warning, which fails the strict
   build.
-* It also checks that every ModelForge <version> a page, or the README, shows is the latest release in
-  CHANGELOG.md, so a release cannot leave the docs telling people to use the previous one.
+* It also checks that every ModelForge <version> a page, the README or an example project shows is the latest
+  release in CHANGELOG.md, so a release cannot leave the docs telling people to use the previous one.
+* A code block marked <!-- example: examples/<path>#<section> --> must match that section of the example file,
+  between its "docs:start <section>" and "docs:end <section>" lines. The examples are built and tested in CI, so
+  the code the docs show is code that works. The pages keep their own copy, so they still read on GitHub.
 """
 
 import logging
@@ -31,6 +34,7 @@ BRANCH = "main"
 
 # Site page -> repository file it is generated from.
 GENERATED = {
+    "getting-started/examples.md": "examples/README.md",
     "project/changelog.md": "CHANGELOG.md",
     "project/releasing.md": "RELEASING.md",
 }
@@ -47,6 +51,16 @@ _FENCE = re.compile(r'^\s*(```|~~~)')
 _MF_VERSION = re.compile(
     r'<artifactId>modelforge-(?:maven-plugin|core)</artifactId>\s*<version>([^<$]+)</version>')
 _RELEASED = re.compile(r'^## \[(\d+\.\d+\.\d+)\] — \d{4}-\d{2}-\d{2}', re.MULTILINE)
+# An example project's <modelforge.version> property: CI overrides it to build against this commit's plugin.
+_MF_PROPERTY = re.compile(r'<modelforge\.version>([^<]+)</modelforge\.version>')
+
+# A code block the docs take from an example: the marker comment, then a fenced block (possibly indented, in a tab).
+_EXAMPLE_BLOCK = re.compile(
+    r'^([ \t]*)<!-- example: ([^#\s]+)#([\w-]+) -->[ \t]*\n'
+    r'\1(```|~~~)[^\n]*\n(.*?)\n\1\4[ \t]*$', re.MULTILINE | re.DOTALL)
+_SECTION_LINE = re.compile(r'docs:(start|end) ([\w-]+)')
+# Code-annotation markers the docs may add: <!-- (1)! -->, // (2)!, # (3)
+_ANNOTATION = re.compile(r'\s*(?:<!--\s*\(\d+\)!?\s*-->|//\s*\(\d+\)!?|#\s*\(\d+\)!?)\s*$')
 
 
 def _repo_root(config):
@@ -60,10 +74,24 @@ def _check_versions(text, where, root):
             log.warning("%s shows ModelForge %s, but the latest release in CHANGELOG.md is %s.", where, shown, latest)
 
 
+def _example_poms(root):
+    for dirpath, dirnames, filenames in os.walk(os.path.join(root, "examples")):
+        dirnames[:] = sorted(d for d in dirnames if d != "target" and not d.startswith("."))
+        if "pom.xml" in filenames:
+            yield os.path.join(dirpath, "pom.xml")
+
+
 def on_files(files, config):
     root = _repo_root(config)
     with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
         _check_versions(f.read(), "README.md", root)
+    latest = _latest_release(root)
+    for pom in _example_poms(root):
+        with open(pom, encoding="utf-8") as f:
+            for shown in _MF_PROPERTY.findall(f.read()):
+                if shown != latest:
+                    log.warning("%s sets modelforge.version %s, but the latest release in CHANGELOG.md is %s.",
+                                os.path.relpath(pom, root), shown, latest)
     for site_path, repo_path in GENERATED.items():
         with open(os.path.join(root, repo_path), encoding="utf-8") as f:
             files.append(File.generated(config, site_path, content=f.read()))
@@ -126,6 +154,55 @@ def _html_url(site_target, page, files, original):
     return rel + "/" if file.url.endswith("/") or not file.url else rel
 
 
+def _section(root, path, name):
+    """The lines between "docs:start name" and "docs:end name" in an example file, or None if it has none."""
+    full = os.path.join(root, path)
+    if not os.path.isfile(full):
+        return None
+    with open(full, encoding="utf-8") as f:
+        text = f.read()
+    lines, inside = [], False
+    for line in text.split("\n"):
+        marker = _SECTION_LINE.search(line)
+        if marker and marker.group(2) == name:
+            if marker.group(1) == "end":
+                break
+            inside = True
+            continue
+        if inside and not _SECTION_LINE.search(line):  # nested sections' marker lines are not code
+            lines.append(line)
+    if not inside:
+        return None
+    section = "\n".join(lines)
+    match = _MF_PROPERTY.search(text)
+    if match:  # the docs show the released version the property names
+        section = section.replace("${modelforge.version}", match.group(1))
+    return section
+
+
+def _normalized(code):
+    lines = [_ANNOTATION.sub("", line).rstrip() for line in code.split("\n")]
+    while lines and not lines[0]:
+        lines.pop(0)
+    while lines and not lines[-1]:
+        lines.pop()
+    indents = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
+    cut = min(indents) if indents else 0
+    return "\n".join(line[cut:] for line in lines)
+
+
+def _check_examples(markdown, site_path, root):
+    for match in _EXAMPLE_BLOCK.finditer(markdown):
+        path, name, block = match.group(2), match.group(3), match.group(5)
+        section = _section(root, path, name)
+        if section is None:
+            log.warning("Doc file '%s' takes code from %s#%s, which has no such section.", site_path, path, name)
+        elif _normalized(block) != _normalized(section):
+            log.warning("Doc file '%s': the code block marked %s#%s differs from the example. Copy the section "
+                        "from the example (with ${modelforge.version} as the released version).",
+                        site_path, path, name)
+
+
 def on_page_markdown(markdown, page, config, files):
     root = _repo_root(config)
     site_path = page.file.src_uri
@@ -135,6 +212,7 @@ def on_page_markdown(markdown, page, config, files):
 
     if site_path not in GENERATED:  # the changelog and RELEASING name old versions on purpose
         _check_versions(markdown, f"Doc file '{site_path}'", root)
+    _check_examples(markdown, site_path, root)
 
     out, in_fence = [], False
     for line in markdown.split("\n"):

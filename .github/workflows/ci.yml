@@ -30,3 +30,39 @@ jobs:
         # bash on every OS: Windows' default shell, PowerShell, splits -Dstyle.color=never at the dot.
         shell: bash
         run: mvn -B -ntp -Dstyle.color=never verify
+
+  examples:
+    # The examples the docs take their code from, built against the plugin from this commit, so the configuration
+    # the docs show is configuration that works.
+    name: examples / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Install the plugin from this commit
+        run: mvn -B -ntp -Dstyle.color=never install -DskipTests
+      - name: Build and test the examples with it
+        # checkStaleness=false: library-checked-in regenerates in place, though its code is newer than its model.
+        run: |
+          version=$(mvn -q -Dstyle.color=never help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "Building the examples with ModelForge $version"
+          mvn -B -ntp -Dstyle.color=never -f examples/pom.xml verify \
+              -Dmodelforge.version="$version" -Demf.checkStaleness=false
+      - name: Regenerating left the committed code as it is
+        # library-checked-in's hand edit (@generated NOT) survived, and nothing else in its code changed. Linux
+        # only: on Windows, git's line-ending conversion would make this a check of line endings, not of code.
+        if: runner.os == 'Linux'
+        run: |
+          git status --porcelain -- examples
+          test -z "$(git status --porcelain -- examples)"

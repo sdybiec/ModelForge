@@ -1,5 +1,6 @@
-# The ModelForge docs site: the pages in docs/, plus CHANGELOG.md and RELEASING.md, which tools/docs/hooks.py adds
-# as pages so there is one copy of each. The hook also points links out of docs/ at GitHub. Build it with:
+# The ModelForge docs site: the pages in docs/, plus examples/README.md, CHANGELOG.md and RELEASING.md, which
+# tools/docs/hooks.py adds as pages so there is one copy of each. The hook also points links out of docs/ at GitHub,
+# and checks the code blocks the pages take from examples/. Build it with:
 #   pip install -r tools/docs/requirements.txt
 #   mkdocs serve          # live preview at http://127.0.0.1:8000
 #   mkdocs build          # into site/ (strict: any broken link or anchor fails the build)
@@ -96,6 +97,7 @@ nav:
   - Get started:
       - Install: getting-started/installation.md
       - Your first generation: getting-started/first-generation.md
+      - Examples: getting-started/examples.md
   - Use cases:
       - use-cases/index.md
       - Generated sources or checked-in code: use-cases/where-generated-code-lives.md

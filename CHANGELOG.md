@@ -24,6 +24,23 @@ properties.
   left out of the nav, or a ModelForge version in the docs or README other than the latest release fails it, and
   publishes it to GitHub Pages from `main`. It replaces the Jekyll-based **Pages** workflow and `site/`.
 
+- **Examples**, in `examples/`: four standalone projects generating from one Library model, each with a test of
+  what the docs say it does. `library-basic` generates into `target/` and round-trips a library through XMI;
+  `library-checked-in` commits its generated code with a `@generated NOT` edit; `library-split` generates the
+  `MODEL` and `EDIT` code in two modules and labels a book with the generated item providers; `library-versions`
+  generates two versions of the model with `generate-all`. CI's new **examples** job builds and tests them against
+  the plugin from the same commit, on Linux and Windows, and on Linux checks that regenerating `library-checked-in`
+  in place left its committed code unchanged.
+- **The docs show the examples' code, checked.** The first-generation walk-through, checked-in code, split modules
+  and several genmodels pages take their POM snippets from the examples, and the docs build fails if a snippet
+  drifts from the example, or an example names a ModelForge version other than the latest release. The examples
+  README is a docs page.
+- The split-modules page now says what an edit module needs that an Eclipse workspace provides without asking,
+  each found by building the example: a genmodel `modelPluginID` (without one EMF generates no edit code), the
+  generated plugin class's `org.eclipse.core.runtime` at compile time, and the generated `plugin.properties` and
+  icons as resources. The walk-through notes that a genmodel with no `modelPluginID` generates Java only, with no
+  Eclipse plug-in files.
+
 ### Changed
 - The README's examples name 1.0.3, the latest release.
 - **The POMs' project URL is the docs site**, https://sdybiec.github.io/ModelForge/, so Maven Central and IDEs

@@ -1,7 +1,8 @@
 # Use cases
 
-Each page here is one thing you might want ModelForge to do, with the configuration that does it. Not sure where to
-start? Follow the tree from the top.
+Each page here is one thing you might want ModelForge to do, with the configuration that does it. The main ones
+take their configuration from the [examples](../getting-started/examples.md), which CI builds and tests on every
+change. Not sure where to start? Follow the tree from the top.
 
 ```mermaid
 flowchart TD

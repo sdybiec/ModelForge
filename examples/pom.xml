@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Builds every example, each a standalone project (no parent here): copy one out and it builds on its own, once
+  ModelForge's registry is configured (see README.md).
+
+  CI builds them against the plugin from the same commit:
+    mvn install -DskipTests                                     (in the repository root)
+    mvn -f examples/pom.xml verify -Dmodelforge.version=<its version> -Demf.checkStaleness=false
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.example</groupId>
+  <artifactId>modelforge-examples</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>library-basic</module>
+    <module>library-checked-in</module>
+    <module>library-split</module>
+    <module>library-versions</module>
+  </modules>
+</project>

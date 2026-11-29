@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  library-basic: generate a model's code into target/generated-sources and compile it with the project.
+  Docs: https://sdybiec.github.io/ModelForge/getting-started/first-generation/
+
+  ModelForge resolves from its GitHub Packages registry, which needs a token: add the <pluginRepository> and the
+  settings.xml server from https://sdybiec.github.io/ModelForge/getting-started/installation/ to build this
+  project on its own.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.example</groupId>
+  <artifactId>library-basic</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <modelforge.version>1.0.3</modelforge.version>
+  </properties>
+
+  <dependencies>
+    <!-- docs:start dependencies -->
+    <!-- What the generated code compiles against. The generator itself is inside the plugin. -->
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.ecore</artifactId>
+      <version>2.40.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.common</artifactId>
+      <version>2.43.0</version>
+    </dependency>
+    <!-- The genmodel's resource type is XMI: the generated LibraryResourceImpl extends XMIResourceImpl. -->
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+      <version>2.39.0</version>
+    </dependency>
+    <!-- docs:end dependencies -->
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- docs:start plugin -->
+      <plugin>
+        <groupId>com.humanfactor.modelforge</groupId>
+        <artifactId>modelforge-maven-plugin</artifactId>
+        <version>${modelforge.version}</version>
+        <executions>
+          <execution>
+            <!-- No <phase>: generate binds to generate-sources, so it runs before compile. -->
+            <goals><goal>generate</goal></goals>
+            <configuration>
+              <genmodel>${project.basedir}/model/library.genmodel</genmodel>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- docs:end plugin -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

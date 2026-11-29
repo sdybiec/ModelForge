@@ -17,9 +17,9 @@ no registry and no token; see [Publish to Maven Central](#publish-to-maven-centr
 2. **Set the version** (if `release.version` is not already the one to release):
    `mvn versions:set-property -Dproperty=release.version -DnewVersion=X.Y.Z -DgenerateBackupPoms=false`.
 3. **Update the changelog and the docs.** Give the version's section its date, add a fresh empty `[Unreleased]`,
-   and fix the compare links at the bottom. Then set the ModelForge `<version>` shown in `README.md` and `docs/`
-   to `X.Y.Z`: the **Docs** check fails while any of them shows another version than the newest dated one in the
-   changelog. Commit.
+   and fix the compare links at the bottom. Then set the ModelForge `<version>` shown in `README.md` and `docs/`,
+   and the `<modelforge.version>` property in each `examples/**/pom.xml`, to `X.Y.Z`: the **Docs** check fails
+   while any of them names another version than the newest dated one in the changelog. Commit.
 4. **Publish.** Run the **Release** workflow (Actions → Release → Run workflow) on `main`. Leave its version
    blank to release the pom's `release.version`; an override must be plain `X.Y.Z`, with no leading `v`, and
    anything else is refused before publishing. It builds with
