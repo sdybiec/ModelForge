@@ -5,6 +5,17 @@ hold) and using it, in a project with no other code. It is the
 [`library-basic`](../../examples/library-basic/) example, which CI builds and tests on every change, so you can
 also just copy it. It assumes you have done steps 1 and 2 of [Install](installation.md).
 
+## See it run
+
+<div class="mf-cast" data-cast="../assets/casts/generation-run.cast">
+<a href="https://sdybiec.github.io/ModelForge/getting-started/first-generation/#see-it-run">▶ Watch the
+recording</a> on the docs site.
+</div>
+
+The whole walk-through in 25 seconds: the `library-basic` example built from scratch, built again, then tested.
+The commands are typed out for the recording, and everything they print is real.
+[`tools/docs/recording/`](../../tools/docs/recording/record.sh) records it again.
+
 ## 1. Put the model in the project
 
 A genmodel and the `.ecore` it refers to, side by side:

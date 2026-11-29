@@ -63,6 +63,22 @@ The tables are committed between `<!-- parameters:start -->` and `<!-- parameter
 too. The docs build checks them against the descriptor and fails if one is out of date. The **Docs** workflow
 builds the descriptor first; a local `mkdocs serve` without one skips that check.
 
+### The terminal recording
+
+The recording on the home page and in [Your first generation](../getting-started/first-generation.md#see-it-run) is
+`docs/assets/casts/generation-run.cast`, an [asciinema](https://asciinema.org/) recording that the site plays with
+the asciinema player. `tools/docs/recording/record.sh` records it again: it copies `examples/library-basic` to
+`/tmp/modelforge-demo`, builds it once so no downloads show, and records `scene.sh` there in a clean environment.
+The commands are typed out for the recording; everything they print is real.
+
+```bash
+pip install asciinema==2.4.0
+tools/docs/recording/record.sh
+```
+
+It builds with the ModelForge version the examples name, so re-record after a release, once that version can be
+resolved.
+
 ## License
 
 [Eclipse Public License 2.0](../../LICENSE). ModelForge runs the Eclipse EMF code generator; Eclipse and EMF are

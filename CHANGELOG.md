@@ -46,6 +46,11 @@ properties.
   accepts: each parameter's type, its `-D` property, its default and its description. The docs build fails if a
   table is out of date; the **Docs** workflow builds the descriptor first.
 
+- **A terminal recording of a generation run**, on the docs home page and in *Your first generation*: the
+  `library-basic` example built from scratch, built again (up to date), then tested, played by the asciinema
+  player in the logo's colours. `tools/docs/recording/record.sh` records it again from the example, in a clean
+  environment; the commands are typed out, and everything they print is real.
+
 ### Changed
 - The README's examples name 1.0.3, the latest release.
 - **The POMs' project URL is the docs site**, https://sdybiec.github.io/ModelForge/, so Maven Central and IDEs

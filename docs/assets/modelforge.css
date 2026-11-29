@@ -80,3 +80,26 @@
 
 /* Reference tables: keep the parameter column (name, type, -D property) on as few lines as it needs. */
 .md-typeset table:not([class]) td:first-child code { white-space: nowrap; }
+
+/* Terminal recordings (asciinema player): the logo's Ink, with amber and ember for colour. */
+.mf-cast { margin: 1em 0 1.5em; }
+.asciinema-player-theme-modelforge {
+  --term-color-foreground: #E6E6E6;
+  --term-color-background: #1D1F23;
+  --term-color-0: #2B2F36;
+  --term-color-1: #E8641B;
+  --term-color-2: #7FC97F;
+  --term-color-3: #FFB23E;
+  --term-color-4: #6FA8DC;
+  --term-color-5: #C586C0;
+  --term-color-6: #56B6C2;
+  --term-color-7: #E6E6E6;
+  --term-color-8: #8A929E;
+  --term-color-9: #FF8A4C;
+  --term-color-10: #A6E3A1;
+  --term-color-11: #FFD27A;
+  --term-color-12: #9CC3F0;
+  --term-color-13: #E0A8DD;
+  --term-color-14: #8BD5DE;
+  --term-color-15: #FFFFFF;
+}
