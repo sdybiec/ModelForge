@@ -14,6 +14,12 @@ properties.
 - **The docs home page shows the CI badge**, under the tagline, now that the repository is public and the badge
   loads for everyone.
 
+### Fixed
+- **Javadoc warnings in `modelforge-core`'s javadoc jar.** `GenerationEngine` linked to `GenerateMojo`, which is in
+  the plugin module, so the links could not resolve; it now names the plugin's `generate` goal and links to
+  `IsolatedGeneration`. `IsolatedGeneration.run`'s `factories` and `factoryClasspath` were documented on the overload
+  that does not take them; each overload now documents its own parameters.
+
 ## [1.0.4] — 2026-11-29
 
 ### Added

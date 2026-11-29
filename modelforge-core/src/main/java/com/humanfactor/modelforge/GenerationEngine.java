@@ -42,8 +42,8 @@ import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
  *
  * <p>
  * This is a plain library class with no Maven or Eclipse-runtime dependency, so
- * it is equally usable from the {@link GenerateMojo}, a JUnit test, or a
- * {@code main}. Two things make it work without an Eclipse runtime:
+ * it is equally usable from the Maven plugin's {@code generate} goal, a JUnit test,
+ * or a {@code main}. Two things make it work without an Eclipse runtime:
  * </p>
  * <ul>
  * <li>the {@code usedGenPackages} reference to
@@ -58,8 +58,8 @@ import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
  * The engine mutates process-global EMF statics ({@code URIConverter.URI_MAP},
  * the package registries). It snapshots and restores the {@code URI_MAP} keys it
  * adds so repeated in-process invocations do not leak; for stronger isolation in
- * large parallel reactors, run it in a dedicated class loader (as
- * {@link GenerateMojo} does).
+ * large parallel reactors, run it in a dedicated class loader with
+ * {@link IsolatedGeneration}, as the Maven plugin does.
  * </p>
  *
  * <p>
