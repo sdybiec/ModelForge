@@ -7,3 +7,7 @@ target/
 .project
 .settings/
 .vscode/
+
+# Docs site build output (mkdocs build) and the hook's bytecode
+/site/
+__pycache__/

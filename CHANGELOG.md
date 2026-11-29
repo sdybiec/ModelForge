@@ -11,9 +11,18 @@ properties.
 - **A logo.** `docs/logo/` holds the mark (a steel model node around an ember core) as SVGs for light and dark
   backgrounds, small sizes and an app icon, PNGs at 16–512 px, and a `favicon.ico`. The README shows it above
   the title, switching to the dark-background mark in dark mode.
-- **A docs site on GitHub Pages**, built by the new **Pages** workflow from the README, this changelog,
-  RELEASING.md and `docs/`, with the logo's favicon: https://sdybiec.github.io/ModelForge/. The site's copy of
-  the README leaves out the CI badge, which loads only on github.com for users with access to the repository.
+- **A docs site, [sdybiec.github.io/ModelForge](https://sdybiec.github.io/ModelForge/)**, built with MkDocs and
+  Material for MkDocs from `docs/`, this changelog and RELEASING.md, in the logo's colours with a light and a dark
+  mode, search, and diagrams. The README's content is now organized as pages: Get started (Install, a walk-through
+  of a first generation), Use cases (a decision tree, then one page per task: where generated code lives and how
+  `@generated NOT` edits survive, split modules, several genmodels, `platform:/` references, templates, custom
+  generators, m2e, the engine as a library, migrating), Reference (both goals and the EMF baseline) and How it
+  works (a run step by step, class-loader isolation, the staleness check). The README keeps the pitch and the
+  plugin snippet, and links to the site. The site has no badges: the repository is private, so its CI badge
+  loads only on github.com for users with access.
+- The **Docs** workflow builds the site in strict mode on every pull request, so a broken link or anchor, a page
+  left out of the nav, or a ModelForge version in the docs or README other than the latest release fails it, and
+  publishes it to GitHub Pages from `main`. It replaces the Jekyll-based **Pages** workflow and `site/`.
 
 ### Changed
 - The README's examples name 1.0.3, the latest release.

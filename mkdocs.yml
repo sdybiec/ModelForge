@@ -1,0 +1,120 @@
+# The ModelForge docs site: the pages in docs/, plus CHANGELOG.md and RELEASING.md, which tools/docs/hooks.py adds
+# as pages so there is one copy of each. The hook also points links out of docs/ at GitHub. Build it with:
+#   pip install -r tools/docs/requirements.txt
+#   mkdocs serve          # live preview at http://127.0.0.1:8000
+#   mkdocs build          # into site/ (strict: any broken link or anchor fails the build)
+site_name: ModelForge
+site_description: Run the EMF code generator from a .genmodel in a plain Maven build, with no Eclipse, Tycho or p2.
+site_url: https://sdybiec.github.io/ModelForge/
+repo_url: https://github.com/sdybiec/ModelForge
+repo_name: sdybiec/ModelForge
+edit_uri: edit/main/docs/
+copyright: ModelForge · Eclipse Public License 2.0 · Eclipse and EMF are trademarks of the Eclipse Foundation.
+
+docs_dir: docs
+strict: true
+hooks:
+  - tools/docs/hooks.py
+
+# Fail the (strict) build on any link MkDocs cannot resolve, including a missing #anchor.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+# The logo guide is a page; the logo files themselves are assets, not pages.
+not_in_nav: |
+  /logo/png/
+
+theme:
+  name: material
+  logo: logo/modelforge-mark-dark.svg
+  favicon: logo/modelforge-favicon.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.action.edit
+
+extra_css:
+  - assets/modelforge.css
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+      # Heading anchors as GitHub makes them, so #links written for GitHub work on the site too.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Install: getting-started/installation.md
+      - Your first generation: getting-started/first-generation.md
+  - Use cases:
+      - use-cases/index.md
+      - Generated sources or checked-in code: use-cases/where-generated-code-lives.md
+      - Split model, edit and editor modules: use-cases/split-modules.md
+      - Generate several genmodels: use-cases/several-genmodels.md
+      - Resolve platform:/ references: use-cases/platform-uris.md
+      - Customize code with templates: use-cases/dynamic-templates.md
+      - Plug in your own generator: use-cases/custom-generators.md
+      - Work in Eclipse (m2e): use-cases/eclipse-m2e.md
+      - Call the engine from code: use-cases/library.md
+      - Migrate from emf-codegen-maven-plugin: use-cases/migrating.md
+  - Reference:
+      - "Goal: generate": reference/generate.md
+      - "Goal: generate-all": reference/generate-all.md
+      - EMF baseline: reference/emf-baseline.md
+      - Changelog: project/changelog.md
+  - How it works:
+      - concepts/index.md
+  - Project:
+      - Building: project/building.md
+      - Releasing: project/releasing.md
+      - Logo: logo/README.md

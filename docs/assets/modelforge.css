@@ -1,0 +1,79 @@
+/* ModelForge brand on Material for MkDocs. Colours from docs/logo/README.md: Ink #1D1F23, Steel #2B2F36,
+   Amber #FFB23E, Ember #E8641B, and #C2520F, the darker ember that keeps 4.5:1 on white, for links. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap");
+
+:root {
+  --mf-ink: #1D1F23;
+  --mf-steel: #2B2F36;
+  --mf-amber: #FFB23E;
+  --mf-ember: #E8641B;
+  --mf-ember-text: #C2520F;
+}
+
+/* Light: an Ink header (the dark-background mark reads on it), ember links. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--mf-ink);
+  --md-primary-fg-color--light: var(--mf-steel);
+  --md-primary-fg-color--dark: #101114;
+  --md-primary-bg-color: #FFFFFF;
+  --md-accent-fg-color: var(--mf-ember);
+  --md-typeset-a-color: var(--mf-ember-text);
+}
+
+/* Dark: the same header, amber links on a steel-tinted background. */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--mf-ink);
+  --md-primary-fg-color--light: var(--mf-steel);
+  --md-primary-fg-color--dark: #101114;
+  --md-primary-bg-color: #F2F2F2;
+  --md-accent-fg-color: var(--mf-amber);
+  --md-typeset-a-color: var(--mf-amber);
+  --md-default-bg-color: #17191C;
+}
+
+/* Diagrams in the brand: warm node fill, ember edges in light mode, amber in dark. */
+[data-md-color-scheme="default"] {
+  --md-mermaid-node-bg-color: #FFF4E0;
+  --md-mermaid-node-fg-color: var(--mf-ink);
+  --md-mermaid-edge-color: #5A616C;
+  --md-mermaid-label-bg-color: #FFFFFF;
+  --md-mermaid-label-fg-color: var(--mf-ink);
+}
+[data-md-color-scheme="slate"] {
+  --md-mermaid-node-bg-color: var(--mf-steel);
+  --md-mermaid-node-fg-color: #F2F2F2;
+  --md-mermaid-edge-color: #8A929E;
+  --md-mermaid-label-bg-color: #17191C;
+  --md-mermaid-label-fg-color: #F2F2F2;
+}
+
+/* The navigation tabs sit on the header colour; mark the current one in amber. */
+.md-tabs { background-color: var(--mf-ink); }
+.md-tabs__item--active .md-tabs__link { color: var(--mf-amber); }
+
+/* Headings and the site name in the wordmark's typeface. */
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-header__topic {
+  font-family: "Space Grotesk", var(--md-text-font-family), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-typeset h1 { color: var(--md-default-fg-color); }
+
+/* Home page hero: the mark beside the title and tagline. */
+.mf-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 0.5rem 0 1.5rem;
+}
+.mf-hero img { width: 96px; height: 96px; flex: none; }
+.mf-hero h1 { margin: 0 0 0.3rem; font-size: 2.4rem; }
+.mf-hero p { margin: 0; font-size: 1.05rem; }
+.mf-hero .mf-forge { color: var(--mf-ember-text); }
+[data-md-color-scheme="slate"] .mf-hero .mf-forge { color: var(--mf-amber); }
+/* The light-background mark in light mode, the dark one in dark mode. */
+[data-md-color-scheme="default"] .mf-only-dark,
+[data-md-color-scheme="slate"] .mf-only-light { display: none; }
+
+/* Cards: an ember edge on hover. */
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-accent-fg-color); }
