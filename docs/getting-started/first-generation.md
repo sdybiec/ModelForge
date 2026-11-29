@@ -66,7 +66,7 @@ Then the plugin, under `<build><plugins>`:
 <plugin>
   <groupId>com.humanfactor.modelforge</groupId>
   <artifactId>modelforge-maven-plugin</artifactId>
-  <version>1.0.3</version>
+  <version>1.0.4</version>
   <executions>
     <execution>
       <!-- No <phase>: generate binds to generate-sources, so it runs before compile. -->
@@ -87,7 +87,7 @@ With no `projectTypes` it generates `MODEL` code only. The `<pluginRepositories>
 
 ```console
 $ mvn compile
-[INFO] --- modelforge:1.0.3:generate (default) @ library-basic ---
+[INFO] --- modelforge:1.0.4:generate (default) @ library-basic ---
 [INFO] Generating EMF model code from library.genmodel for [MODEL] into [.../library-basic/target/generated-sources/emf]
 [INFO] Generated 15 file(s).
 [INFO] Compiling 15 source files with javac [debug release 17] to target/classes
@@ -139,7 +139,7 @@ The whole test: [`LibraryRoundTripTest`](../../examples/library-basic/src/test/j
 
 ```console
 $ mvn compile
-[INFO] --- modelforge:1.0.3:generate (default) @ library-basic ---
+[INFO] --- modelforge:1.0.4:generate (default) @ library-basic ---
 [INFO] EMF model code is up to date (genmodel older than generated sources); skipping.
 [INFO] Nothing to compile - all classes are up to date.
 ```

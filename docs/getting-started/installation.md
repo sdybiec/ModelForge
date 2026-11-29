@@ -48,7 +48,7 @@ Maven reads plugins and dependencies from separate repository lists, so the plug
         <plugin>
           <groupId>com.humanfactor.modelforge</groupId>
           <artifactId>modelforge-maven-plugin</artifactId>
-          <version>1.0.3</version>
+          <version>1.0.4</version>
           <executions>
             <execution>
               <goals><goal>generate</goal></goals>
@@ -85,7 +85,7 @@ Maven reads plugins and dependencies from separate repository lists, so the plug
       <dependency>
         <groupId>com.humanfactor.modelforge</groupId>
         <artifactId>modelforge-core</artifactId>
-        <version>1.0.3</version>
+        <version>1.0.4</version>
       </dependency>
     </dependencies>
     ```

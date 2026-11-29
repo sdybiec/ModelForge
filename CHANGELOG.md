@@ -7,6 +7,8 @@ properties.
 
 ## [Unreleased]
 
+## [1.0.4] — 2026-11-29
+
 ### Added
 - **A logo.** `docs/logo/` holds the mark (a steel model node around an ember core) as SVGs for light and dark
   backgrounds, small sizes and an app icon, PNGs at 16–512 px, and a `favicon.ico`. The README shows it above
@@ -52,7 +54,7 @@ properties.
   environment; the commands are typed out, and everything they print is real.
 
 ### Changed
-- The README's examples name 1.0.3, the latest release.
+- The README, docs and examples name 1.0.4, the latest release.
 - **The POMs' project URL is the docs site**, https://sdybiec.github.io/ModelForge/, so Maven Central and IDEs
   link there. The `<scm>` URL stays the GitHub repository.
 
@@ -156,7 +158,8 @@ The first release as a standalone project. ModelForge is the EMF code generator 
 - **`uriMappings` could not be written**: it is now a `Properties`, written as
   `<property><name>…</name><value>…</value></property>`.
 
-[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/sdybiec/ModelForge/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/sdybiec/ModelForge/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/sdybiec/ModelForge/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/sdybiec/ModelForge/compare/v1.0.0...v1.0.1
