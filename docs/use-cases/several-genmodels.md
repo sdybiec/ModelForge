@@ -63,7 +63,7 @@ mvn com.humanfactor.modelforge:modelforge-maven-plugin:generate-all \
     -Demf.modelDirectory=src/main/resources/model -Demf.outputDirectory=src/main/java
 ```
 
-With the plugin group in your `settings.xml` ([Install](../getting-started/installation.md#2-add-the-registry-and-modelforge)),
+With the plugin group in your `settings.xml` ([Install](../getting-started/installation.md#1-add-modelforge)),
 that is `mvn modelforge:generate-all …`.
 
 ## Each genmodel in its own run

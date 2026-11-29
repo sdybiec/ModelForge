@@ -13,8 +13,8 @@ all against the plugin from the same commit, so the configuration the docs show 
 
 ## Build one
 
-Each example's POM leaves out ModelForge's registry, which needs a token. Add the `<pluginRepository>` and the
-`settings.xml` server from [Install](../docs/getting-started/installation.md), then, in the example's directory:
+ModelForge and EMF both come from Maven Central, so each example builds on its own with JDK 17 and Maven. In the
+example's directory:
 
 ```bash
 mvn verify

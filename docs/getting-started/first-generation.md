@@ -3,7 +3,7 @@
 This walks through generating the model code for a small Library model (libraries, the writers and the books they
 hold) and using it, in a project with no other code. It is the
 [`library-basic`](../../examples/library-basic/) example, which CI builds and tests on every change, so you can
-also just copy it. It assumes you have done steps 1 and 2 of [Install](installation.md).
+also just copy it. It needs only JDK 17 and Maven: ModelForge and EMF both come from Maven Central, as [Install](installation.md) says.
 
 ## See it run
 
@@ -79,8 +79,8 @@ Then the plugin, under `<build><plugins>`:
 </plugin>
 ```
 
-With no `projectTypes` it generates `MODEL` code only. The `<pluginRepositories>` entry from
-[Install](installation.md#2-add-the-registry-and-modelforge) goes in the POM too. The whole file:
+With no `projectTypes` it generates `MODEL` code only. ModelForge comes from Maven Central, so the POM needs no
+`<repository>` entry. The whole file:
 [`examples/library-basic/pom.xml`](../../examples/library-basic/pom.xml).
 
 ## 3. Build

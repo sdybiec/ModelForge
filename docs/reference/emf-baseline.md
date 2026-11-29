@@ -26,4 +26,4 @@ with `NoSuchMethodError: CommonUtil.newURL(String)`), then re-pin the platform; 
 [Bump EMF](../../RELEASING.md#bump-emf).
 
 The EMF runtime your **generated** code compiles against is your project's own dependency:
-[Install, step 3](../getting-started/installation.md#3-declare-the-emf-runtime-your-generated-code-uses).
+[Install, step 3](../getting-started/installation.md#2-declare-the-emf-runtime-your-generated-code-uses).

@@ -33,7 +33,8 @@ check, and class-loader isolation.
 ```
 
 Goals: **`modelforge:generate`** (bound to `generate-sources` by default) and **`modelforge:generate-all`**.
-ModelForge is published to GitHub Packages, which needs a token even to read: see [Install](docs/getting-started/installation.md).
+ModelForge is on Maven Central, so the snippet above is all a build needs: no `<repository>`, no token. See
+[Install](docs/getting-started/installation.md).
 
 ## Documentation
 

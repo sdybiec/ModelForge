@@ -10,7 +10,7 @@ as `com.humanfactor.emf:emf-codegen-maven-plugin`. Migrating is a change of coor
 | groupId | `com.humanfactor.emf` | `com.humanfactor.modelforge` |
 | artifactId | `emf-codegen-maven-plugin` | `modelforge-maven-plugin` |
 | goal prefix | `emf-codegen:generate` | `modelforge:generate` |
-| registry | `maven.pkg.github.com/sdybiec/EMF-Model-Evolution` | `maven.pkg.github.com/sdybiec/ModelForge` |
+| registry | `maven.pkg.github.com/sdybiec/EMF-Model-Evolution` (a token to read) | Maven Central, from 1.0.4 (no `<repository>`, no token) |
 
 Goals, parameters and `emf.*` user properties are unchanged. ModelForge 1.0.0 also includes the fixes made after
 `emf-codegen-maven-plugin` 4.2.x was published; see the [changelog](../../CHANGELOG.md).
@@ -34,4 +34,4 @@ setting, most often a missing URI mapping or a different EMF version (see the [E
 
 Replace the `exec-maven-plugin` execution and your launcher class with the `generate` goal, and drop the EMF
 codegen dependencies you declared for the launcher: ModelForge carries them. Keep the EMF runtime dependencies
-that the generated code compiles against ([Install, step 3](../getting-started/installation.md#3-declare-the-emf-runtime-your-generated-code-uses)).
+that the generated code compiles against ([Install, step 3](../getting-started/installation.md#2-declare-the-emf-runtime-your-generated-code-uses)).
