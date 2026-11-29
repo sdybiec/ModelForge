@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">ModelForge</title>
+  <defs>
+    <radialGradient id="core" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#FFE9B5"/>
+      <stop offset="0.5" stop-color="#FFB23E"/>
+      <stop offset="1" stop-color="#E8641B"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1D1F23"/>
+  <g transform="translate(6.4,9.4) scale(0.8)">
+    <g stroke="#8A929E" stroke-width="3" stroke-linecap="round">
+      <line x1="32" y1="13.5" x2="32" y2="5.5"/>
+      <line x1="48" y1="41.25" x2="55" y2="45.3"/>
+      <line x1="16" y1="41.25" x2="9" y2="45.3"/>
+    </g>
+    <g fill="#8A929E">
+      <circle cx="32" cy="4" r="3"/>
+      <circle cx="56.5" cy="46.1" r="3"/>
+      <circle cx="7.5" cy="46.1" r="3"/>
+    </g>
+    <polygon points="32,13.5 48,22.75 48,41.25 32,50.5 16,41.25 16,22.75" fill="#3A3F47" stroke="#3A3F47" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="32,20.5 41.96,26.25 41.96,37.75 32,43.5 22.04,37.75 22.04,26.25" fill="url(#core)" stroke="url(#core)" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

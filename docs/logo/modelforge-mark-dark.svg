@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">ModelForge</title>
+  <defs>
+    <radialGradient id="core" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#FFE9B5"/>
+      <stop offset="0.5" stop-color="#FFB23E"/>
+      <stop offset="1" stop-color="#E8641B"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(0,10)">
+    <g stroke="#8A929E" stroke-width="6" stroke-linecap="round">
+      <line x1="100" y1="42" x2="100" y2="15"/>
+      <line x1="150.2" y1="129" x2="173.6" y2="142.5"/>
+      <line x1="49.8" y1="129" x2="26.4" y2="142.5"/>
+    </g>
+    <g fill="#8A929E">
+      <circle cx="100" cy="10" r="7"/>
+      <circle cx="177.9" cy="145" r="7"/>
+      <circle cx="22.1" cy="145" r="7"/>
+    </g>
+    <polygon points="100,42 150.2,71 150.2,129 100,158 49.8,129 49.8,71" fill="#3A3F47" stroke="#3A3F47" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="100,50 143.3,75 143.3,125 100,150 56.7,125 56.7,75" fill="none" stroke="#5A616C" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="100,57 137.2,78.5 137.2,121.5 100,143 62.8,121.5 62.8,78.5" fill="#FFB23E" fill-opacity="0.22" stroke="#FFB23E" stroke-opacity="0.22" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="100,64 131.2,82 131.2,118 100,136 68.8,118 68.8,82" fill="url(#core)" stroke="url(#core)" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>
