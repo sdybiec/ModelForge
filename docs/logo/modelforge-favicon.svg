@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">ModelForge</title>
+  <polygon points="32,8 52.8,20 52.8,44 32,56 11.2,44 11.2,20" fill="#2B2F36" stroke="#2B2F36" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="32,19 43.3,25.5 43.3,38.5 32,45 20.7,38.5 20.7,25.5" fill="#FFB23E" stroke="#FFB23E" stroke-width="3" stroke-linejoin="round"/>
+</svg>
