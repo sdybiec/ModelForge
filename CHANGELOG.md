@@ -7,6 +7,11 @@ properties.
 
 ## [Unreleased]
 
+### Changed
+- The README's examples name 1.0.3, the latest release.
+
+## [1.0.3] — 2026-11-29
+
 ### Added
 - **Publishing to Maven Central.** A `central` profile adds the javadoc jars and GPG signatures Central requires,
   and publishes through the Central Portal with `central-publishing-maven-plugin`; a new **Publish to Maven
@@ -98,7 +103,8 @@ The first release as a standalone project. ModelForge is the EMF code generator 
 - **`uriMappings` could not be written**: it is now a `Properties`, written as
   `<property><name>…</name><value>…</value></property>`.
 
-[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/sdybiec/ModelForge/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/sdybiec/ModelForge/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/sdybiec/ModelForge/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/sdybiec/ModelForge/releases/tag/v1.0.0
