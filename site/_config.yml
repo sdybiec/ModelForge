@@ -1,0 +1,20 @@
+# Jekyll configuration for the ModelForge GitHub Pages site.
+#
+# The site has no content of its own: .github/workflows/pages.yml assembles it from the repository (README.md
+# as the home page, CHANGELOG.md, RELEASING.md, LICENSE, docs/) plus this folder, so it never drifts from the
+# README. GitHub's Pages build (the github-pages gem) renders it.
+
+title: ModelForge
+description: Run the EMF code generator from a .genmodel in a plain Maven build.
+theme: jekyll-theme-primer
+
+plugins:
+  - jekyll-readme-index           # README.md becomes the home page
+  - jekyll-optional-front-matter  # Markdown files need no front matter
+  - jekyll-relative-links         # [x](CHANGELOG.md) links point at the rendered pages
+  - jekyll-titles-from-headings   # each page's title is its first heading
+  - jekyll-default-layout
+
+relative_links:
+  enabled: true
+  collections: false

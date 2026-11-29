@@ -1,0 +1,64 @@
+name: Pages
+
+# Publishes the ModelForge docs site to GitHub Pages (https://sdybiec.github.io/ModelForge/).
+#
+# The site is assembled from the repository, so it never drifts from it: README.md is the home page, with
+# CHANGELOG.md, RELEASING.md, LICENSE and docs/ (the logo and favicon) beside it, plus the Jekyll config and
+# head include in site/. GitHub's Pages build renders it. Requires Settings -> Pages -> Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - CHANGELOG.md
+      - RELEASING.md
+      - LICENSE
+      - 'docs/**'
+      - 'site/**'
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site sources
+        run: |
+          mkdir -p _site_src
+          cp -r site/. _site_src/
+          cp README.md CHANGELOG.md RELEASING.md LICENSE _site_src/
+          cp -r docs _site_src/docs
+
+      - uses: actions/configure-pages@v5
+
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./_site_src
+          destination: ./_site
+
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
