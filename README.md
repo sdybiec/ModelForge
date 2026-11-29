@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/modelforge-mark-dark.svg">
+  <img src="docs/logo/modelforge-mark.svg" alt="ModelForge logo" width="96" height="96">
+</picture>
+
 # ModelForge
 
 [![CI](https://github.com/sdybiec/ModelForge/actions/workflows/ci.yml/badge.svg)](https://github.com/sdybiec/ModelForge/actions/workflows/ci.yml)
