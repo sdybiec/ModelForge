@@ -41,6 +41,13 @@ jobs:
           cp -r site/. _site_src/
           cp README.md CHANGELOG.md RELEASING.md LICENSE _site_src/
           cp -r docs _site_src/docs
+          # The repository is private, so its Actions badge loads only for signed-in users with access, on
+          # github.com. On the site it is a broken image: drop it from the site's copy of the README.
+          sed -i '/actions\/workflows\/ci\.yml\/badge\.svg/d' _site_src/README.md
+          if grep -q 'badge\.svg' _site_src/README.md; then
+            echo "::error::A badge is still in the site's README; update the sed line above."
+            exit 1
+          fi
 
       - uses: actions/configure-pages@v5
 

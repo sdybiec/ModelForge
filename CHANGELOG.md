@@ -12,10 +12,13 @@ properties.
   backgrounds, small sizes and an app icon, PNGs at 16–512 px, and a `favicon.ico`. The README shows it above
   the title, switching to the dark-background mark in dark mode.
 - **A docs site on GitHub Pages**, built by the new **Pages** workflow from the README, this changelog,
-  RELEASING.md and `docs/`, with the logo's favicon.
+  RELEASING.md and `docs/`, with the logo's favicon: https://sdybiec.github.io/ModelForge/. The site's copy of
+  the README leaves out the CI badge, which loads only on github.com for users with access to the repository.
 
 ### Changed
 - The README's examples name 1.0.3, the latest release.
+- **The POMs' project URL is the docs site**, https://sdybiec.github.io/ModelForge/, so Maven Central and IDEs
+  link there. The `<scm>` URL stays the GitHub repository.
 
 ## [1.0.3] — 2026-11-29
 
