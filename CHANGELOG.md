@@ -7,6 +7,16 @@ properties.
 
 ## [Unreleased]
 
+### Changed
+- **The Eclipse platform under the generator is pinned in full.** Only `core.runtime` and `core.resources`
+  were pinned; EMF's POMs declare the rest of the platform (`jdt.core`, `jdt.launching`, `text`,
+  `debug.core`, …) as open ranges, so a fresh resolve read version metadata for 14 Eclipse artifacts and
+  could pick up a newer release on any day. `modelforge-parent` now pins all 23 platform, JDT, OSGi and JNA
+  artifacts, at the versions they resolved to, which CI tests: the resolved runtime is unchanged, artifact for
+  artifact, and a fresh resolve, in ModelForge's build and in a consumer's, fetches no range metadata. The
+  pins apply to consuming builds, since Maven reads them when it resolves the plugin. RELEASING.md gains
+  *Bump EMF*, the procedure for re-pinning with a new EMF train.
+
 ### Added
 - **Jars on GitHub releases.** A new **Release assets** workflow attaches `modelforge-core` and
   `modelforge-maven-plugin` jars, with their sources jars, to each published GitHub release; it can also be

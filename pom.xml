@@ -72,10 +72,14 @@
     <emf.xmi.version>2.39.0</emf.xmi.version>
     <emf.codegen.version>2.27.0</emf.codegen.version>
     <emf.codegen.ecore.version>2.43.0</emf.codegen.ecore.version>
-    <!-- The two Eclipse platform bundles codegen.ecore names directly, pinned to Eclipse 2025-09 (4.37): EMF's
-         POMs declare them as open ranges ([3.9.0,4.0.0) and [3.8.0,4.0.0)). Deeper Eclipse dependencies (jdt.core,
-         the equinox bundles, osgi, ...) are still ranges in their own POMs and resolve to the newest compatible
-         release; pin them here too to freeze the generator's runtime completely. -->
+    <!-- The Eclipse platform under EMF codegen is pinned in full (see <dependencyManagement>), so the generator's
+         runtime never drifts. EMF's POMs declare six of these bundles as open ranges, so unpinned they would float
+         to the newest compatible release on every resolve: core.runtime [3.9.0,4.0.0) and core.resources
+         [3.8.0,4.0.0) (pinned to Eclipse 2025-09 / 4.37 below), and jdt.core, jdt.launching, text and debug.core.
+         Every other bundle is pinned too, at the version the ranged ones bring in, so that a change in which
+         version a range picks can never pull in a different one. The pins are the versions those ranges resolved
+         to when they were frozen, the set CI tests; when bumping the EMF train, re-resolve and re-pin them
+         together (RELEASING.md, "Bump EMF"). -->
     <eclipse.runtime.version>3.34.0</eclipse.runtime.version>
     <eclipse.resources.version>3.22.0</eclipse.resources.version>
 
@@ -138,6 +142,113 @@
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.core.resources</artifactId>
         <version>${eclipse.resources.version}</version>
+      </dependency>
+      <!-- The rest of the Eclipse platform tree under EMF codegen, frozen at the versions EMF's ranges resolve
+           to (see the comment at eclipse.runtime.version). Generated from `mvn dependency:list`; keep sorted. -->
+      <dependency>
+        <groupId>net.java.dev.jna</groupId>
+        <artifactId>jna</artifactId>
+        <version>5.15.0</version>
+      </dependency>
+      <dependency>
+        <groupId>net.java.dev.jna</groupId>
+        <artifactId>jna-platform</artifactId>
+        <version>5.15.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.jdt</groupId>
+        <artifactId>ecj</artifactId>
+        <version>3.46.100</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.jdt</groupId>
+        <artifactId>org.eclipse.jdt.core</artifactId>
+        <version>3.47.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.jdt</groupId>
+        <artifactId>org.eclipse.jdt.debug</artifactId>
+        <version>3.26.100</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.jdt</groupId>
+        <artifactId>org.eclipse.jdt.launching</artifactId>
+        <version>3.24.300</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.commands</artifactId>
+        <version>3.13.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.contenttype</artifactId>
+        <version>3.9.700</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.expressions</artifactId>
+        <version>3.9.400</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.filesystem</artifactId>
+        <version>1.11.100</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.jobs</artifactId>
+        <version>3.15.700</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.core.variables</artifactId>
+        <version>3.6.900</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.debug.core</artifactId>
+        <version>3.24.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.equinox.app</artifactId>
+        <version>1.7.500</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.equinox.common</artifactId>
+        <version>3.20.200</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.equinox.preferences</artifactId>
+        <version>3.12.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.equinox.registry</artifactId>
+        <version>3.12.500</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.osgi</artifactId>
+        <version>3.23.100</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.text</artifactId>
+        <version>3.14.800</version>
+      </dependency>
+      <dependency>
+        <groupId>org.osgi</groupId>
+        <artifactId>org.osgi.service.prefs</artifactId>
+        <version>1.1.2</version>
+      </dependency>
+      <dependency>
+        <groupId>org.osgi</groupId>
+        <artifactId>osgi.annotation</artifactId>
+        <version>8.0.1</version>
       </dependency>
       <dependency>
         <groupId>com.humanfactor.modelforge</groupId>

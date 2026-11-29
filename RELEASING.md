@@ -32,6 +32,27 @@ signature, and its release versions are **immutable**: a version, once published
 6. **Back to development.** Bump `release.version` to the next version and commit, so development builds
    stop reusing the released number.
 
+## Bump EMF
+
+The EMF train (the `emf.*` properties) and the Eclipse platform under it (the pinned block in the root `pom.xml`'s
+`<dependencyManagement>`) move together, because the platform pins are the versions the train's ranges resolved
+to.
+
+1. **Bump the train.** Set every `emf.*` property to the new release's versions, never one in isolation.
+2. **Let the ranges resolve.** Delete the pinned platform block (from its "The rest of the Eclipse platform tree"
+   comment to the last pinned entry), and set `eclipse.runtime.version` / `eclipse.resources.version` to the
+   new Eclipse release's bundles. Then list what resolves:
+   `mvn -pl modelforge-maven-plugin -am install -DskipTests && mvn -pl modelforge-maven-plugin dependency:list -DincludeScope=runtime`.
+3. **Re-pin.** Put back one entry for each `org.eclipse.platform`, `org.eclipse.jdt`, `org.osgi` and
+   `net.java.dev.jna` artifact in that list, at the version listed, sorted.
+4. **Check nothing floats.** Resolve into an empty local repository and confirm no range metadata was fetched;
+   this prints `0` when every range is pinned:
+   ```sh
+   mvn -Dmaven.repo.local=/tmp/mf-repo -DskipTests install
+   find /tmp/mf-repo -name 'maven-metadata*.xml' \( -path '*/org/eclipse/*' -o -path '*/org/osgi/*' -o -path '*/net/java/*' \) | grep -v /org/eclipse/emf/ | wc -l
+   ```
+5. **Green.** `mvn verify`, then CI on Linux and Windows.
+
 ## Publish from a workstation
 
 With a `<server id="github">` in `settings.xml` (username: your GitHub login; password: a token with
