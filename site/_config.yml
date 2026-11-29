@@ -18,3 +18,11 @@ plugins:
 relative_links:
   enabled: true
   collections: false
+
+# README.md opens with the logo, not its heading, so the home page gets no title from it, and the theme would
+# then repeat the site title above the README's own "# ModelForge". Name it so the theme leaves it out.
+defaults:
+  - scope:
+      path: README.md
+    values:
+      title: ModelForge
