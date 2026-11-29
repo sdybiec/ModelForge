@@ -7,6 +7,16 @@ properties.
 
 ## [Unreleased]
 
+### Added
+- **Jars on GitHub releases.** A new **Release assets** workflow attaches `modelforge-core` and
+  `modelforge-maven-plugin` jars, with their sources jars, to each published GitHub release; it can also be
+  run by hand for an existing release's tag.
+
+### Fixed
+- **The Release workflow published whatever version was typed.** A `v1.0.1` override published `v1.0.1`
+  artifacts. A version override must now be plain `X.Y.Z`; anything else, a leading `v` included, fails the
+  run before publishing.
+
 ## [1.0.1] — 2026-11-28
 
 ### Added

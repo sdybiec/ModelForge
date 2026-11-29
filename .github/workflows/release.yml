@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (blank = the pom's release.version)"
+        description: "Release version as X.Y.Z, no leading v (blank = the pom's release.version)"
         required: false
         type: string
   push:
@@ -49,6 +49,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_VERSION: ${{ inputs.version }}
         run: |
+          # The version becomes the Maven version exactly as typed, and published versions are immutable, so
+          # refuse anything but X.Y.Z before publishing (a "v1.0.1" input once published v1.0.1 artifacts).
+          if [ -n "$INPUT_VERSION" ] && ! [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            if [[ "$INPUT_VERSION" =~ ^[vV][0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Release version '${INPUT_VERSION}' has a leading 'v'. Enter it as ${INPUT_VERSION:1} (the v belongs only on the git tag)."
+            else
+              echo "::error::Release version '${INPUT_VERSION}' is not X.Y.Z (for example 1.0.2). Not deploying."
+            fi
+            exit 1
+          fi
+
           VERSION_OVERRIDE=""
           if [ -n "$INPUT_VERSION" ]; then
             VERSION_OVERRIDE="-Drelease.version=$INPUT_VERSION"
