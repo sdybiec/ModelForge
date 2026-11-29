@@ -14,7 +14,7 @@ check, and class-loader isolation.
 <plugin>
   <groupId>com.humanfactor.modelforge</groupId>
   <artifactId>modelforge-maven-plugin</artifactId>
-  <version>1.0.1</version>
+  <version>1.0.2</version>
   <executions>
     <execution>
       <goals><goal>generate</goal></goals>
@@ -95,7 +95,7 @@ repository lists, so the plugin needs a `<pluginRepository>` and `modelforge-cor
      <dependency>
        <groupId>com.humanfactor.modelforge</groupId>
        <artifactId>modelforge-core</artifactId>
-       <version>1.0.1</version>
+       <version>1.0.2</version>
      </dependency>
    </dependencies>
    ```
@@ -371,7 +371,7 @@ another build tool:
 <dependency>
   <groupId>com.humanfactor.modelforge</groupId>
   <artifactId>modelforge-core</artifactId>
-  <version>1.0.1</version>
+  <version>1.0.2</version>
 </dependency>
 ```
 

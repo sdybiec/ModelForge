@@ -7,6 +7,9 @@ properties.
 
 ## [Unreleased]
 
+### Changed
+- The README's examples name 1.0.2, the latest release.
+
 ## [1.0.2] — 2026-11-29
 
 ### Changed
