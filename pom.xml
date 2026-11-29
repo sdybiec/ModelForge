@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.humanfactor.modelforge</groupId>
@@ -27,7 +28,19 @@
     </license>
   </licenses>
 
-  <scm>
+  <!-- Maven Central requires developer information. -->
+  <developers>
+    <developer>
+      <id>sdybiec</id>
+      <name>Human Factor</name>
+      <organization>Human Factor</organization>
+      <url>https://github.com/sdybiec</url>
+    </developer>
+  </developers>
+
+  <scm child.scm.connection.inherit.append.path="false"
+       child.scm.developerConnection.inherit.append.path="false"
+       child.scm.url.inherit.append.path="false">
     <url>https://github.com/sdybiec/ModelForge</url>
     <connection>scm:git:https://github.com/sdybiec/ModelForge.git</connection>
     <developerConnection>scm:git:https://github.com/sdybiec/ModelForge.git</developerConnection>
@@ -388,6 +401,78 @@
       <properties>
         <revision>${release.version}</revision>
       </properties>
+    </profile>
+
+    <!-- Publish to Maven Central through the Central Portal (central.sonatype.com). Use with `release`:
+           mvn -Prelease,central -DskipTests deploy
+         Central requires a javadoc and a sources jar for each jar, and a GPG signature on every file; this profile
+         adds the javadoc jars and the signatures (sources jars are attached by every build). The publisher replaces
+         maven-deploy-plugin, so nothing goes to GitHub Packages, and uploads one bundle with all three artifacts.
+         It needs a <server id="central"> with a Central Portal user token, and a GPG key whose passphrase is in
+         MAVEN_GPG_PASSPHRASE. Add -DskipUpload=true to build and sign the bundle without uploading it
+         (target/central-publishing/central-bundle.zip). See RELEASING.md, "Publish to Maven Central". -->
+    <profile>
+      <id>central</id>
+      <properties>
+        <!-- false: a validated deployment waits in the Central Portal until "Publish" is clicked there.
+             true: it is published as soon as it validates. -->
+        <central.autoPublish>false</central.autoPublish>
+        <!-- How far the build waits: VALIDATED (default), or PUBLISHED with autoPublish. -->
+        <central.waitUntil>VALIDATED</central.waitUntil>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>3.12.0</version>
+            <configuration>
+              <!-- Generated-adjacent EMF code does not meet doclint; javadoc is for the jar Central requires. -->
+              <doclint>none</doclint>
+              <quiet>true</quiet>
+            </configuration>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+                <configuration>
+                  <!-- Read the passphrase from MAVEN_GPG_PASSPHRASE and hand it to gpg directly (no pinentry),
+                       which is what a CI runner needs. -->
+                  <bestPractices>true</bestPractices>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>${central.autoPublish}</autoPublish>
+              <waitUntil>${central.waitUntil}</waitUntil>
+              <deploymentName>ModelForge ${project.version}</deploymentName>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
     </profile>
   </profiles>
 </project>

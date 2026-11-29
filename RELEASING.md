@@ -8,6 +8,8 @@ ModelForge publishes three artifacts, `modelforge-parent`, `modelforge-core` and
 at the same version, to this repository's **GitHub Packages** Maven registry
 (`https://maven.pkg.github.com/sdybiec/ModelForge`, server id `github`). GitHub Packages needs no GPG
 signature, and its release versions are **immutable**: a version, once published, cannot be published again.
+They can also be published to **Maven Central**, signed and with javadoc jars, where anyone can resolve them with
+no registry and no token; see [Publish to Maven Central](#publish-to-maven-central).
 
 ## Cut a release
 
@@ -29,6 +31,8 @@ signature, and its release versions are **immutable**: a version, once published
    and their sources jars to the release (GitHub itself adds only the source archives), and the tag push runs
    the **Release** workflow, which skips: the version exists. To attach the jars to an existing release, run
    **Release assets** by hand from `main` with that release's tag.
+5b. **Maven Central** (once set up). Run **Publish to Maven Central** on the release's tag `vX.Y.Z`, then
+   publish the validated deployment in the Central Portal; see [Publish to Maven Central](#publish-to-maven-central).
 6. **Back to development.** Bump `release.version` to the next version and commit, so development builds
    stop reusing the released number.
 
@@ -52,6 +56,58 @@ to.
    find /tmp/mf-repo -name 'maven-metadata*.xml' \( -path '*/org/eclipse/*' -o -path '*/org/osgi/*' -o -path '*/net/java/*' \) | grep -v /org/eclipse/emf/ | wc -l
    ```
 5. **Green.** `mvn verify`, then CI on Linux and Windows.
+
+## Publish to Maven Central
+
+ModelForge's groupId is `com.humanfactor.modelforge`, so Central publishes it under the **`com.humanfactor`**
+namespace. Publishing goes through the Central Portal (<https://central.sonatype.com>) with
+`central-publishing-maven-plugin`, from the `central` profile, which adds javadoc jars and GPG signatures. Central
+versions are **permanent**: a published version can never be changed or deleted.
+
+### One-time setup
+
+1. **Portal account.** Sign in at <https://central.sonatype.com> (a GitHub login works).
+2. **Verify the namespace.** Publishing → Namespaces → *Add Namespace* → `com.humanfactor`. The Portal shows a
+   verification key; add it as a DNS **TXT** record on `humanfactor.com`, then click *Verify*. Until it shows as
+   verified, every upload is rejected.
+3. **User token.** Account → *Generate User Token*. Save its username and password as repository secrets
+   `CENTRAL_TOKEN_USERNAME` and `CENTRAL_TOKEN_PASSWORD` (Settings → Secrets and variables → Actions, or
+   `gh secret set NAME`). It is not your Portal login.
+4. **Signing key.** Generate a key with a passphrase, publish its public half to a keyserver Central reads, and
+   save the private half and the passphrase as secrets `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`:
+   ```sh
+   gpg --full-generate-key                                   # RSA 4096 (or ed25519), with a passphrase
+   gpg --list-secret-keys --keyid-format long                # note the key id
+   gpg --keyserver keyserver.ubuntu.com --send-keys KEY_ID   # Central checks this server
+   gpg --armor --export-secret-keys KEY_ID | gh secret set GPG_PRIVATE_KEY --repo sdybiec/ModelForge
+   gh secret set GPG_PASSPHRASE --repo sdybiec/ModelForge    # prompts for the passphrase
+   ```
+   Keep a backup of the key: every release is signed with it.
+
+The workflow checks all four secrets first and names any that are missing.
+
+### Each release
+
+1. Publish the release to GitHub Packages and create its GitHub release as above. The tag's commit must contain
+   this workflow and the `central` profile, so the first release Central can get is the first one cut after they
+   were added.
+2. Run **Publish to Maven Central** on the release's **tag**: Actions → Publish to Maven Central → Run workflow,
+   and under *Use workflow from* pick Tags → `vX.Y.Z` (or `gh workflow run central.yml --ref vX.Y.Z`). Leave the
+   version blank: the tagged commit's `release.version` is the released version, so Central gets exactly the
+   commit GitHub Packages got, whenever you run it, even after `main` has moved on. (Do not enter an older
+   version on a newer commit: Central would keep newer code under it, permanently.) With *auto_publish* off (the
+   default), the deployment is
+   uploaded and validated, then waits: open <https://central.sonatype.com/publishing/deployments>, check
+   *ModelForge X.Y.Z*, and click **Publish**. With it on, it is published as soon as it validates.
+3. It reaches `repo1.maven.org` within about 30 minutes of publishing, and search a little later. A re-run for a
+   version already on Central skips instead of failing.
+
+To check the whole bundle without uploading, build it locally with your key:
+`MAVEN_GPG_PASSPHRASE=… mvn -Prelease,central -DskipTests -DskipUpload=true deploy`. It writes
+`target/central-publishing/central-bundle.zip`: for each artifact its POM, jar, sources and javadoc jars, each
+signed (`.asc`) and checksummed.
+
+After the first Central release, update the README's *Installation*: Central needs no `<repository>` and no token.
 
 ## Publish from a workstation
 

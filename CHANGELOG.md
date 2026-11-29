@@ -7,6 +7,14 @@ properties.
 
 ## [Unreleased]
 
+### Added
+- **Publishing to Maven Central.** A `central` profile adds the javadoc jars and GPG signatures Central requires,
+  and publishes through the Central Portal with `central-publishing-maven-plugin`; a new **Publish to Maven
+  Central** workflow runs it, checking its four secrets first and skipping a version already on Central. The POMs
+  gain the `<developers>` section Central requires, and the modules no longer inherit URLs with their artifactId
+  appended. RELEASING.md describes the one-time setup (the `com.humanfactor` namespace, a Portal token, a signing
+  key) and each release.
+
 ### Changed
 - The README's examples name 1.0.2, the latest release.
 
