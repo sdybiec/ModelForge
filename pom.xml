@@ -13,7 +13,7 @@
   <name>ModelForge (parent)</name>
   <description>Parent and aggregator for ModelForge: modelforge-core, the EMF generation engine as a plain library jar,
     and modelforge-maven-plugin, the Maven goals built on it.</description>
-  <url>https://github.com/sdybiec/ModelForge</url>
+  <url>https://sdybiec.github.io/ModelForge/</url>
   <inceptionYear>2026</inceptionYear>
 
   <organization>
