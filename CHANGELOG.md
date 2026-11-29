@@ -18,13 +18,16 @@ properties.
   `@generated NOT` edits survive, split modules, several genmodels, `platform:/` references, templates, custom
   generators, m2e, the engine as a library, migrating), Reference (both goals and the EMF baseline) and How it
   works (a run step by step, class-loader isolation, the staleness check). The README keeps the pitch and the
-  plugin snippet, and links to the site.
+  plugin snippet, and links to the site. The site has no badges: the repository is private, so its CI badge
+  loads only on github.com for users with access.
 - The **Docs** workflow builds the site in strict mode on every pull request, so a broken link or anchor, a page
   left out of the nav, or a ModelForge version in the docs or README other than the latest release fails it, and
   publishes it to GitHub Pages from `main`. It replaces the Jekyll-based **Pages** workflow and `site/`.
 
 ### Changed
 - The README's examples name 1.0.3, the latest release.
+- **The POMs' project URL is the docs site**, https://sdybiec.github.io/ModelForge/, so Maven Central and IDEs
+  link there. The `<scm>` URL stays the GitHub repository.
 
 ## [1.0.3] — 2026-11-29
 
