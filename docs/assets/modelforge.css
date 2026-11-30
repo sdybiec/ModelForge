@@ -1,6 +1,5 @@
 /* ModelForge brand on Material for MkDocs. Colours from docs/logo/README.md: Ink #1D1F23, Steel #2B2F36,
    Amber #FFB23E, Ember #E8641B, and #C2520F, the darker ember that keeps 4.5:1 on white, for links. */
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap");
 
 :root {
   --mf-ink: #1D1F23;
@@ -106,4 +105,11 @@
   --term-color-13: #E0A8DD;
   --term-color-14: #8BD5DE;
   --term-color-15: #FFFFFF;
+}
+
+/* The site's fonts, served from assets/vendor/fonts/ (mkdocs.yml sets theme.font: false, so Material names none).
+   Space Grotesk, the wordmark's typeface, is set on the headings above. */
+:root {
+  --md-text-font: "Roboto";
+  --md-code-font: "Roboto Mono";
 }

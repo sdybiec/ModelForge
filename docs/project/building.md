@@ -63,12 +63,18 @@ The tables are committed between `<!-- parameters:start -->` and `<!-- parameter
 too. The docs build checks them against the descriptor and fails if one is out of date. The **Docs** workflow
 builds the descriptor first; a local `mkdocs serve` without one skips that check.
 
-### Mermaid
+### Third-party assets
 
-The diagrams are drawn by Mermaid, which the site serves itself from `docs/assets/vendor/mermaid/` (Material for
-MkDocs would otherwise load it from unpkg.com). To upgrade it, set `VERSION` and `INTEGRITY` in
-`tools/docs/vendor-mermaid.sh` (`npm view mermaid@<version> dist.integrity`) and run the script, which checks the
-download against that hash.
+The site serves its third-party assets itself, from `docs/assets/vendor/`, so a page loads nothing from unpkg.com,
+jsDelivr or Google Fonts: Mermaid (which Material for MkDocs would otherwise fetch from unpkg.com), the asciinema
+player, and the fonts (Roboto, Roboto Mono and Space Grotesk, from their Fontsource packages; `theme.font` is off).
+`tools/docs/vendor.py` puts them there from the npm packages pinned in `tools/docs/vendor.json`, and checks each
+download against its integrity hash before unpacking it. To upgrade one, change its `version` and `integrity`
+(`npm view <package>@<version> dist.integrity`) in `vendor.json`, then:
+
+```bash
+python tools/docs/vendor.py
+```
 
 ### The terminal recording
 

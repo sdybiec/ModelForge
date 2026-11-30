@@ -8,10 +8,11 @@ properties.
 ## [Unreleased]
 
 ### Changed
-- **The docs site serves Mermaid itself**, so its diagrams load nothing from unpkg.com, where Material for MkDocs
-  fetches it otherwise: Mermaid 11.17.2 (what `@11` resolves to today, so diagrams render as before) in
-  `docs/assets/vendor/mermaid/`, put there by `tools/docs/vendor-mermaid.sh`, which checks the download against a
-  pinned integrity hash.
+- **The docs site serves its third-party assets itself**, so a page loads nothing from unpkg.com, jsDelivr or
+  Google Fonts: Mermaid 11.17.2 (what `@11` resolves to today, so diagrams render as before), the asciinema
+  player 3.8.0, and Roboto, Roboto Mono and Space Grotesk (Fontsource 5.3.0, latin and latin-ext; `theme.font`
+  is off). `tools/docs/vendor.py` puts them in `docs/assets/vendor/` from the npm packages pinned in
+  `tools/docs/vendor.json`, checking each download against its integrity hash.
 
 ## [1.0.5] — 2026-11-30
 
