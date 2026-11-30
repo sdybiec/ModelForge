@@ -68,6 +68,9 @@ extra_css:
   - https://cdn.jsdelivr.net/npm/asciinema-player@3.8.0/dist/bundle/asciinema-player.css
   - assets/modelforge.css
 extra_javascript:
+  # Mermaid, served by the site itself (tools/docs/vendor-mermaid.sh puts it there). Material for MkDocs loads it
+  # from unpkg.com only when a page has no Mermaid of its own, so with this it loads nothing from there.
+  - assets/vendor/mermaid/mermaid.min.js
   - https://cdn.jsdelivr.net/npm/asciinema-player@3.8.0/dist/bundle/asciinema-player.min.js
   - assets/cast.js
 

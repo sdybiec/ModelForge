@@ -7,6 +7,12 @@ properties.
 
 ## [Unreleased]
 
+### Changed
+- **The docs site serves Mermaid itself**, so its diagrams load nothing from unpkg.com, where Material for MkDocs
+  fetches it otherwise: Mermaid 11.17.2 (what `@11` resolves to today, so diagrams render as before) in
+  `docs/assets/vendor/mermaid/`, put there by `tools/docs/vendor-mermaid.sh`, which checks the download against a
+  pinned integrity hash.
+
 ## [1.0.5] — 2026-11-30
 
 ### Changed
