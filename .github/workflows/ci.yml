@@ -1,9 +1,12 @@
 name: CI
 
+# On pushes to main and on pull requests, not on pushes to every branch: a pushed PR branch would otherwise run the
+# whole workflow twice for each commit. Run it by hand (Actions → CI → Run workflow) on a branch with no PR.
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
