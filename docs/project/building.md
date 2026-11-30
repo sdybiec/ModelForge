@@ -63,6 +63,13 @@ The tables are committed between `<!-- parameters:start -->` and `<!-- parameter
 too. The docs build checks them against the descriptor and fails if one is out of date. The **Docs** workflow
 builds the descriptor first; a local `mkdocs serve` without one skips that check.
 
+### Mermaid
+
+The diagrams are drawn by Mermaid, which the site serves itself from `docs/assets/vendor/mermaid/` (Material for
+MkDocs would otherwise load it from unpkg.com). To upgrade it, set `VERSION` and `INTEGRITY` in
+`tools/docs/vendor-mermaid.sh` (`npm view mermaid@<version> dist.integrity`) and run the script, which checks the
+download against that hash.
+
 ### The terminal recording
 
 The recording on the home page and in [Your first generation](../getting-started/first-generation.md#see-it-run) is
