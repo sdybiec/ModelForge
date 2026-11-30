@@ -1,0 +1,14 @@
+{#-
+  Material's header link to the repository, without the repository facts (stars, forks, latest release). Material
+  fetches those from api.github.com for an element marked data-md-component="source"; this one is not marked, so
+  the site makes no request to GitHub's API. Otherwise as Material 9.8.2's partials/source.html.
+-#}
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source">
+  <div class="md-source__icon md-icon">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">
+    {{ config.repo_name }}
+  </div>
+</a>

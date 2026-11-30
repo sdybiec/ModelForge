@@ -4,7 +4,6 @@
 <div>
 <h1>Model<span class="mf-forge">Forge</span></h1>
 <p><strong>Forge EMF model, edit, editor and tests code from your Ecore, in a plain Maven build.</strong></p>
-<p class="mf-badges"><a href="https://github.com/sdybiec/ModelForge/actions/workflows/ci.yml"><img src="https://github.com/sdybiec/ModelForge/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
 </div>
 </div>
 
