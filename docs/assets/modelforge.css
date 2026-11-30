@@ -69,10 +69,6 @@
 .mf-hero h1 { margin: 0 0 0.3rem; font-size: 2.4rem; }
 .mf-hero p { margin: 0; font-size: 1.05rem; }
 .mf-hero .mf-forge { color: var(--mf-ember-text); }
-/* Status badges under the tagline, at their own size, not the logo's; the small font is for the alt text, should
-   the image fail to load. */
-.mf-hero .mf-badges { margin-top: 0.6rem; }
-.mf-hero .mf-badges img { display: block; width: auto; height: 20px; font-size: 0.7rem; }
 [data-md-color-scheme="slate"] .mf-hero .mf-forge { color: var(--mf-amber); }
 /* The light-background mark in light mode, the dark one in dark mode. */
 [data-md-color-scheme="default"] .mf-only-dark,

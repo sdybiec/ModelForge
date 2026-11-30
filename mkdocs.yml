@@ -32,6 +32,8 @@ theme:
   name: material
   # No fonts from Google Fonts: the site serves Roboto, Roboto Mono and Space Grotesk itself.
   font: false
+  # Template overrides: the header's repository link without the facts Material fetches from api.github.com.
+  custom_dir: tools/docs/overrides
   logo: logo/modelforge-mark-dark.svg
   favicon: logo/modelforge-favicon.svg
   icon:

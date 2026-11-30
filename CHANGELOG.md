@@ -8,6 +8,10 @@ properties.
 ## [Unreleased]
 
 ### Changed
+- **The docs site makes no request to another host.** The home page no longer shows the CI badge, loaded from
+  github.com (the README on GitHub keeps it), and the header's repository link no longer fetches the repository's
+  stars, forks and latest release from api.github.com: `tools/docs/overrides/partials/source.html` is Material's
+  partial without the marker that makes it fetch them. The link itself stays.
 - **The docs site serves its third-party assets itself**, so a page loads nothing from unpkg.com, jsDelivr or
   Google Fonts: Mermaid 11.17.2 (what `@11` resolves to today, so diagrams render as before), the asciinema
   player 3.8.0, and Roboto, Roboto Mono and Space Grotesk (Fontsource 5.3.0, latin and latin-ext; `theme.font`
