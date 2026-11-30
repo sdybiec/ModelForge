@@ -1,0 +1,65 @@
+{
+  "packages": [
+    {
+      "package": "mermaid",
+      "version": "11.17.2",
+      "integrity": "sha512-V6K3C8EBdEsPFZXSKMJe6ppQOENxuHARr9GvHX4hh47lAbhMRD9qf4oEK7LoaRQxULMa80/qt5gHO73aCleBBg==",
+      "kind": "files",
+      "files": [
+        "dist/mermaid.min.js"
+      ]
+    },
+    {
+      "package": "asciinema-player",
+      "version": "3.8.0",
+      "integrity": "sha512-yFoAcjFK9WJ0D+aagkT0YXOWRbyXoOe/TQHq07oQP6prItXQkWn46fdvUb6zqJu2AywmY8VjBEwZ6ciL8IbezQ==",
+      "kind": "files",
+      "files": [
+        "dist/bundle/asciinema-player.min.js",
+        "dist/bundle/asciinema-player.css"
+      ]
+    },
+    {
+      "package": "@fontsource/roboto",
+      "version": "5.3.0",
+      "integrity": "sha512-BapRJOWYP+LZ21zp+wBQjfpPYKRoxc4LspJ/RLuI+HSMBD5u/X4O+ESDrSvEqDSy0rAl7GwBJ+09mdc16cVQ1Q==",
+      "kind": "font",
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "styles": [
+        "normal",
+        "italic"
+      ]
+    },
+    {
+      "package": "@fontsource/roboto-mono",
+      "version": "5.3.0",
+      "integrity": "sha512-yhwplHMHW9dCk+1pZuERfcJe+K3rosGVZEoK0XktkxRSqQ9qsipSwwiuW2/8Qmtp9lzu3Ixa/ie4BMH3i8CkZQ==",
+      "kind": "font",
+      "weights": [
+        400,
+        700
+      ],
+      "styles": [
+        "normal",
+        "italic"
+      ]
+    },
+    {
+      "package": "@fontsource/space-grotesk",
+      "version": "5.3.0",
+      "integrity": "sha512-ksnGizDPXIDuvqcTYTSrmZ+evx9sDlS8rp7+42BQ7wU+spt3twEoXfbJz672C+5CLg6VeUQwRy5RXshWb67LcQ==",
+      "kind": "font",
+      "weights": [
+        500,
+        600
+      ],
+      "styles": [
+        "normal"
+      ]
+    }
+  ]
+}

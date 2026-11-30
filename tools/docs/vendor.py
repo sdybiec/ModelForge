@@ -1,0 +1,115 @@
+"""Puts the docs site's third-party assets into docs/assets/vendor/, so the site serves them itself instead of
+loading them from unpkg.com, jsDelivr or Google Fonts.
+
+What to vendor is listed in tools/docs/vendor.json: each npm package with its version and the integrity hash npm
+publishes for it (`npm view <package>@<version> dist.integrity`). Each tarball is downloaded from the npm registry
+and checked against that hash before anything is unpacked. To upgrade, change the version and the integrity in
+vendor.json, run this from the repository root, and commit what changed under docs/assets/vendor/:
+
+    python tools/docs/vendor.py
+
+A package is one of three kinds:
+
+* "files": copy the listed files from the package, e.g. Mermaid's dist/mermaid.min.js.
+* "font": a Fontsource package (the Google Fonts files, as npm packages). Its @font-face rules for the listed
+  weights and styles, latin and latin-ext subsets only, go into docs/assets/vendor/fonts/fonts.css, pointing at the
+  .woff2 files copied beside it. mkdocs.yml sets `theme.font: false`, so Material loads nothing from Google Fonts,
+  and the site's stylesheet names the families.
+* Every package's LICENSE is copied too, and a VERSION file records what was vendored.
+"""
+
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import ssl
+import sys
+import tarfile
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+VENDOR = os.path.join(ROOT, "docs", "assets", "vendor")
+SUBSETS = ("latin", "latin-ext")
+
+
+def _download(package, version):
+    name = package.split("/")[-1]
+    url = f"https://registry.npmjs.org/{package}/-/{name}-{version}.tgz"
+    cafile = os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE")
+    context = ssl.create_default_context(cafile=cafile) if cafile else None
+    with urllib.request.urlopen(url, context=context) as response:
+        return response.read()
+
+
+def _verified(data, integrity, what):
+    algorithm, _, expected = integrity.partition("-")
+    actual = base64.b64encode(hashlib.new(algorithm, data).digest()).decode()
+    if actual != expected:
+        raise SystemExit(f"{what} does not match its pinned integrity:\n  expected {integrity}\n"
+                         f"  got      {algorithm}-{actual}")
+    return tarfile.open(fileobj=io.BytesIO(data), mode="r:gz")
+
+
+def _read(archive, path):
+    return archive.extractfile(archive.getmember("package/" + path)).read()
+
+
+def _write(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def _font_faces(archive, slug, weights, styles, dest_dir):
+    """The @font-face rules for the latin subsets of the given weights and styles, with their .woff2 files copied."""
+    rules = []
+    for weight in weights:
+        for style in styles:
+            css = _read(archive, f"{weight}{'-italic' if style == 'italic' else ''}.css").decode()
+            for comment, body in re.findall(r"/\* (\S+) \*/\s*(@font-face\s*\{.*?\})", css, re.DOTALL):
+                subset = comment[len(slug) + 1:].rsplit(f"-{weight}-", 1)[0]
+                if subset not in SUBSETS:
+                    continue
+                woff2 = re.search(r"url\(\./files/([^)]+\.woff2)\)", body).group(1)
+                _write(os.path.join(dest_dir, woff2), _read(archive, "files/" + woff2))
+                body = re.sub(r"src:[^;]*;", f"src: url({slug}/{woff2}) format('woff2');", body)
+                rules.append(f"/* {comment} */\n{body}")
+    return rules
+
+
+def main():
+    with open(os.path.join(ROOT, "tools", "docs", "vendor.json"), encoding="utf-8") as f:
+        packages = json.load(f)["packages"]
+
+    shutil.rmtree(VENDOR, ignore_errors=True)
+    font_rules, versions = [], []
+    for spec in packages:
+        package, version = spec["package"], spec["version"]
+        archive = _verified(_download(package, version), spec["integrity"], f"{package}@{version}")
+        versions.append(f"{package} {version}")
+        slug = package.split("/")[-1]
+        if spec["kind"] == "font":
+            dest_dir = os.path.join(VENDOR, "fonts", slug)
+            font_rules += [f"/* {package} {version}: SIL Open Font License 1.1, see {slug}/LICENSE */"]
+            font_rules += _font_faces(archive, slug, spec["weights"], spec["styles"], dest_dir)
+            _write(os.path.join(dest_dir, "LICENSE"), _read(archive, "LICENSE"))
+        else:
+            dest_dir = os.path.join(VENDOR, slug)
+            for source in spec["files"]:
+                _write(os.path.join(dest_dir, os.path.basename(source)), _read(archive, source))
+            _write(os.path.join(dest_dir, "LICENSE"), _read(archive, "LICENSE"))
+        print(f"{package} {version} -> {os.path.relpath(dest_dir, ROOT)}")
+
+    if font_rules:
+        header = ("/* The docs site's fonts, served by the site itself. Generated by tools/docs/vendor.py from the\n"
+                  "   Fontsource packages in tools/docs/vendor.json (latin and latin-ext subsets); do not edit. */\n\n")
+        _write(os.path.join(VENDOR, "fonts", "fonts.css"), (header + "\n\n".join(font_rules) + "\n").encode())
+    _write(os.path.join(VENDOR, "VERSION"), ("\n".join(versions) + "\n").encode())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
