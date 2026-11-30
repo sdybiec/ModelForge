@@ -7,7 +7,10 @@ properties.
 
 ## [Unreleased]
 
+## [1.0.5] — 2026-11-30
+
 ### Changed
+- The README, docs and examples name 1.0.5, the latest release.
 - **ModelForge is on Maven Central**, from 1.0.4: a build needs no `<repository>` entry and no token. The Install
   page, the README and the examples now say so; Install keeps the GitHub Packages setup, in a note, for 1.0.0 to
   1.0.3, which are only there. The examples build on their own with JDK 17 and Maven.
@@ -171,7 +174,8 @@ The first release as a standalone project. ModelForge is the EMF code generator 
 - **`uriMappings` could not be written**: it is now a `Properties`, written as
   `<property><name>…</name><value>…</value></property>`.
 
-[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/sdybiec/ModelForge/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/sdybiec/ModelForge/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/sdybiec/ModelForge/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/sdybiec/ModelForge/compare/v1.0.1...v1.0.2

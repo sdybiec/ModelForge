@@ -20,7 +20,7 @@ You need **JDK 17 or later** and **Maven 3.6.3 or later**.
         <plugin>
           <groupId>com.humanfactor.modelforge</groupId>
           <artifactId>modelforge-maven-plugin</artifactId>
-          <version>1.0.4</version>
+          <version>1.0.5</version>
           <executions>
             <execution>
               <goals><goal>generate</goal></goals>
@@ -50,7 +50,7 @@ You need **JDK 17 or later** and **Maven 3.6.3 or later**.
       <dependency>
         <groupId>com.humanfactor.modelforge</groupId>
         <artifactId>modelforge-core</artifactId>
-        <version>1.0.4</version>
+        <version>1.0.5</version>
       </dependency>
     </dependencies>
     ```
