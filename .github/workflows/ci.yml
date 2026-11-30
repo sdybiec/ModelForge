@@ -14,10 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows is in the matrix on purpose: the generator writes files, and line endings and file locking
-        # differ there.
-        os: [ubuntu-latest, windows-latest]
-        java: ['17', '21']
+        # Linux on the oldest JDK ModelForge supports (17, also what releases are built on) and the newest LTS
+        # (25), since the plugin runs on the user's JDK and compiles dynamic templates with it. Windows is in the
+        # matrix on purpose: the generator writes files, and line endings and file locking differ there; that does
+        # not depend on the JDK, so Windows (billed at twice Linux's rate) runs on one.
+        include:
+          - { os: ubuntu-latest, java: '17' }
+          - { os: ubuntu-latest, java: '25' }
+          - { os: windows-latest, java: '17' }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
