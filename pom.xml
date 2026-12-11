@@ -63,7 +63,7 @@
            mvn versions:set-property -Dproperty=release.version -DnewVersion=X.Y.Z -DgenerateBackupPoms=false
          Dev builds are ${release.version}-SNAPSHOT; the `release` profile drops the -SNAPSHOT.
          flatten-maven-plugin resolves ${revision} in the installed/deployed pom. -->
-    <release.version>1.0.6</release.version>
+    <release.version>1.0.7</release.version>
     <revision>${release.version}-SNAPSHOT</revision>
 
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
