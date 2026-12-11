@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  library-custom-type: generate a project type that a generator adapter factory adds, beyond EMF's MODEL, EDIT,
+  EDITOR and TESTS. The factory, compiled by this project, writes a report on the model into the workspace
+  directory /library.report, as a generator of a separate plug-in would; customProjectTypes sends it to
+  target/report.
+  Docs: https://sdybiec.github.io/ModelForge/use-cases/custom-generators/
+
+  ModelForge and EMF resolve from Maven Central, so this project builds on its own with JDK 17 and Maven.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.example</groupId>
+  <artifactId>library-custom-type</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <modelforge.version>1.0.5</modelforge.version>
+  </properties>
+
+  <dependencies>
+    <!-- What the factory compiles against. Provided: the plugin brings its own EMF codegen when it runs it. -->
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
+      <version>2.43.0</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- docs:start plugin -->
+      <plugin>
+        <groupId>com.humanfactor.modelforge</groupId>
+        <artifactId>modelforge-maven-plugin</artifactId>
+        <version>${modelforge.version}</version>
+        <executions>
+          <execution>
+            <!-- process-classes, so that the factory this project compiles exists before the generator runs. -->
+            <phase>process-classes</phase>
+            <goals><goal>generate</goal></goals>
+            <configuration>
+              <genmodel>${project.basedir}/model/library.genmodel</genmodel>
+              <generatorAdapterFactories>
+                <factory>org.example.codegen.ReportGeneratorAdapterFactory</factory>
+              </generatorAdapterFactories>
+              <generatorClasspath>
+                <element>${project.build.outputDirectory}</element>
+              </generatorClasspath>
+              <!-- No projectTypes: with customProjectTypes, only these are generated. -->
+              <customProjectTypes>
+                <customProjectType>
+                  <name>org.example.codegen.ReportProject</name>
+                  <workspaceDirectory>/library.report</workspaceDirectory>
+                  <outputDirectory>${project.build.directory}/report</outputDirectory>
+                </customProjectType>
+              </customProjectTypes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- docs:end plugin -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

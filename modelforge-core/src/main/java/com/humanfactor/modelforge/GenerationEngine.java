@@ -114,7 +114,13 @@ public final class GenerationEngine {
 	 * @param outputDirsByType project type ({@code MODEL} / {@code EDIT} /
 	 *                         {@code EDITOR} / {@code TESTS}) → the directory that
 	 *                         type's sources are written to. The key set selects
-	 *                         which types are generated; must be non-empty.
+	 *                         which types are generated, in its order; must be
+	 *                         non-empty. A key may also be another project type's
+	 *                         full name, as a generator adapter factory names it
+	 *                         (it contains a {@code .}): that type is generated as
+	 *                         its adapters decide, so the caller maps where they
+	 *                         write ({@code uriMappings}), and its directory is
+	 *                         only where the files written are looked for.
 	 * @param forceOverwrite   make a read-only generated file writable and write it, as
 	 *                         EMF's {@code forceOverwrite} does; otherwise EMF leaves the
 	 *                         file as it was and writes the new content beside it as
@@ -186,8 +192,7 @@ public final class GenerationEngine {
 		// Normalize: project type -> absolute output directory (created, validated).
 		Map<String, File> outputs = new LinkedHashMap<String, File>();
 		for (Map.Entry<String, String> e : outputDirsByType.entrySet()) {
-			String type = e.getKey().trim().toUpperCase();
-			projectTypeConstant(type); // validate the type up front
+			String type = normalizedType(e.getKey());
 			File dir = new File(e.getValue()).getAbsoluteFile();
 			dir.mkdirs();
 			outputs.put(type, dir);
@@ -228,6 +233,9 @@ public final class GenerationEngine {
 			// Route each project type's output to its own directory: point the genmodel's
 			// per-type directory at a per-type sentinel, mapped to the real output dir.
 			for (Map.Entry<String, File> e : outputs.entrySet()) {
+				if (!isStandard(e.getKey())) {
+					continue;
+				}
 				URI sentinel = URI.createURI("platform:/resource" + sentinelPath(e.getKey()) + "/");
 				URI target = URI.createFileURI(e.getValue().getAbsolutePath() + File.separator);
 				uriMap.put(sentinel, target);
@@ -240,7 +248,9 @@ public final class GenerationEngine {
 
 			// Override the Eclipse-workspace directories with our routed per-type locations.
 			for (String type : outputs.keySet()) {
-				setDirectory(genModel, type, sentinelPath(type));
+				if (isStandard(type)) {
+					setDirectory(genModel, type, sentinelPath(type));
+				}
 			}
 			if (genModel.isDynamicTemplates() && !EMFPlugin.IS_ECLIPSE_RUNNING) {
 				if (ignoreDynamicTemplates) {
@@ -502,7 +512,32 @@ public final class GenerationEngine {
 		}
 	}
 
+	/**
+	 * {@code type} as the engine keys it: one of the four EMF project types, in any case,
+	 * as its upper-case name, or another project type's full name as given.
+	 */
+	private static String normalizedType(String type) throws GenerationException {
+		String trimmed = type.trim();
+		String upper = trimmed.toUpperCase();
+		if (isStandard(upper)) {
+			return upper;
+		}
+		if (trimmed.indexOf('.') > 0) {
+			return trimmed;
+		}
+		throw new GenerationException("Unknown project type '" + trimmed + "' (expected MODEL, EDIT, EDITOR, TESTS"
+				+ " or another project type's full name, such as org.example.codegen.ApplicationProject)");
+	}
+
+	private static boolean isStandard(String type) {
+		return MODEL.equals(type) || EDIT.equals(type) || EDITOR.equals(type) || TESTS.equals(type);
+	}
+
+	/** The project type EMF's generator is given: EMF's constant for the four, otherwise the name itself. */
 	private static String projectTypeConstant(String type) throws GenerationException {
+		if (!isStandard(type)) {
+			return type;
+		}
 		if (MODEL.equals(type)) {
 			return GenBaseGeneratorAdapter.MODEL_PROJECT_TYPE;
 		} else if (EDIT.equals(type)) {

@@ -58,10 +58,23 @@ public class GenerateMojo extends AbstractMojo {
 
 	/**
 	 * Project types to generate: any of {@code MODEL}, {@code EDIT}, {@code EDITOR}
-	 * and {@code TESTS}, each written to its own output directory.
+	 * and {@code TESTS}, each written to its own output directory. Unset, {@code MODEL},
+	 * unless {@code customProjectTypes} are given: then only those.
 	 */
-	@Parameter(property = "emf.projectTypes", defaultValue = "MODEL")
+	@Parameter(property = "emf.projectTypes")
 	private String[] projectTypes;
+
+	/**
+	 * Project types that the {@code generatorAdapterFactories} add, generated after
+	 * {@code projectTypes}. Each {@code <customProjectType>} gives its full {@code <name>},
+	 * the {@code <workspaceDirectory>} its adapters write to, as they would in Eclipse
+	 * (such as {@code /org.example.library.app}), and the {@code <outputDirectory>} that
+	 * everything they write under it goes to. An output directory is not added as a
+	 * compile source root, since it holds a whole project; add the folder its sources go
+	 * to yourself where the build should compile them.
+	 */
+	@Parameter
+	private List<CustomProjectType> customProjectTypes;
 
 	/**
 	 * Make a read-only generated file writable and write it, as EMF's
@@ -174,8 +187,8 @@ public class GenerateMojo extends AbstractMojo {
 		Map<String, String> outputs = outputDirsByType();
 
 		if (addCompileSourceRoot) {
-			for (String dir : outputs.values()) {
-				project.addCompileSourceRoot(dir);
+			for (String type : requestedTypes()) {
+				project.addCompileSourceRoot(outputs.get(type));
 			}
 		}
 
@@ -238,13 +251,31 @@ public class GenerateMojo extends AbstractMojo {
 		for (String type : requestedTypes()) {
 			outputs.put(type, outputDirectoryFor(type).getAbsolutePath());
 		}
+		if (customProjectTypes != null) {
+			for (CustomProjectType custom : customProjectTypes) {
+				String name = custom.getName() == null ? "" : custom.getName().trim();
+				if (name.indexOf('.') <= 0) {
+					throw new MojoFailureException("A customProjectType needs the project type's full <name>, such as"
+							+ " org.example.codegen.ApplicationProject" + (name.isEmpty() ? "" : "; got '" + name + "'"));
+				}
+				if (custom.getOutputDirectory() == null) {
+					throw new MojoFailureException("customProjectType " + name + " needs an <outputDirectory>");
+				}
+				workspaceDirectory(custom);
+				if (outputs.put(name, custom.getOutputDirectory().getAbsolutePath()) != null) {
+					throw new MojoFailureException("customProjectType " + name + " is given twice");
+				}
+			}
+		}
 		return outputs;
 	}
 
 	private List<String> requestedTypes() {
 		List<String> types = new ArrayList<String>();
 		if (projectTypes == null || projectTypes.length == 0) {
-			types.add("MODEL");
+			if (customProjectTypes == null || customProjectTypes.isEmpty()) {
+				types.add("MODEL");
+			}
 		} else {
 			for (String t : projectTypes) {
 				types.add(t.trim().toUpperCase());
@@ -305,7 +336,33 @@ public class GenerateMojo extends AbstractMojo {
 				mappings.put(source, uriMappings.getProperty(source));
 			}
 		}
+		if (customProjectTypes != null) {
+			for (CustomProjectType custom : customProjectTypes) {
+				// File.toURI ends in / only for a directory that exists already; a prefix mapping needs it.
+				String target = custom.getOutputDirectory().getAbsoluteFile().toURI().toString();
+				mappings.put("platform:/resource" + trimmedWorkspaceDirectory(custom) + "/",
+						target.endsWith("/") ? target : target + "/");
+			}
+		}
 		return mappings;
+	}
+
+	/** A custom project type's workspace directory, without a trailing {@code /}. */
+	private static String trimmedWorkspaceDirectory(CustomProjectType custom) {
+		String directory = custom.getWorkspaceDirectory() == null ? "" : custom.getWorkspaceDirectory().trim();
+		while (directory.endsWith("/")) {
+			directory = directory.substring(0, directory.length() - 1);
+		}
+		return directory;
+	}
+
+	/** Checks that a custom project type's workspace directory starts with {@code /}. */
+	private static void workspaceDirectory(CustomProjectType custom) throws MojoFailureException {
+		String directory = trimmedWorkspaceDirectory(custom);
+		if (!directory.startsWith("/") || directory.length() < 2) {
+			throw new MojoFailureException("customProjectType " + custom.getName() + " needs the <workspaceDirectory>"
+					+ " its adapters write to, starting with /, such as /org.example.library.app");
+		}
 	}
 
 	/**
