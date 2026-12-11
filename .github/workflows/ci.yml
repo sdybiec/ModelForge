@@ -62,7 +62,12 @@ jobs:
       - name: Build and test the examples with it
         # checkStaleness=false: library-checked-in regenerates in place, though its code is newer than its model.
         run: |
-          version=$(mvn -q -Dstyle.color=never help:evaluate -Dexpression=project.version -DforceStdout)
+          # Maven prints its errors to stdout, which $(...) captures: on failure, show them.
+          if ! version=$(mvn -q -Dstyle.color=never help:evaluate -Dexpression=project.version -DforceStdout); then
+            echo "::error::Could not read project.version from the pom. Maven's output follows."
+            printf '%s\n' "$version"
+            exit 1
+          fi
           echo "Building the examples with ModelForge $version"
           mvn -B -ntp -Dstyle.color=never -f examples/pom.xml verify \
               -Dmodelforge.version="$version" -Demf.checkStaleness=false
