@@ -86,7 +86,16 @@ jobs:
           fi
           RELEASE_VERSION="$INPUT_VERSION"
           if [ -z "$RELEASE_VERSION" ]; then
-            RELEASE_VERSION=$(mvn -B -q -N help:evaluate -Dexpression=release.version -DforceStdout)
+            # Maven prints its errors to stdout, which $(...) captures: on failure, show them.
+            if ! RELEASE_VERSION=$(mvn -B -q -N help:evaluate -Dexpression=release.version -DforceStdout); then
+              echo "::error::Could not read release.version from the pom. Maven's output follows."
+              printf '%s\n' "$RELEASE_VERSION"
+              exit 1
+            fi
+            if ! [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::release.version read from the pom is not X.Y.Z: '$RELEASE_VERSION'"
+              exit 1
+            fi
           fi
 
           # Skip, rather than fail, when this version is already on Central. 200 means published; 404 means not

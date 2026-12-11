@@ -54,7 +54,16 @@ jobs:
       - name: Build the jars
         run: |
           # The tagged commit's pom must carry the tag's version, or the jars would be named for another.
-          POM_VERSION=$(mvn -B -q -N help:evaluate -Dexpression=release.version -DforceStdout)
+          # Maven prints its errors to stdout, which $(...) captures: on failure, show them.
+          if ! POM_VERSION=$(mvn -B -q -N help:evaluate -Dexpression=release.version -DforceStdout); then
+            echo "::error::Could not read release.version from the pom. Maven's output follows."
+            printf '%s\n' "$POM_VERSION"
+            exit 1
+          fi
+          if ! [[ "$POM_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::release.version read from the pom is not X.Y.Z: '$POM_VERSION'"
+            exit 1
+          fi
           if [ "v${POM_VERSION}" != "$TAG" ]; then
             echo "::error::The pom at ${TAG} has release.version ${POM_VERSION}, not ${TAG#v}."
             exit 1
