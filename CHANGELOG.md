@@ -7,6 +7,8 @@ properties.
 
 ## [Unreleased]
 
+## [1.0.6] — 2026-12-11
+
 ### Added
 - **Project types a generator adapter factory adds**: `generate`'s `customProjectTypes` names a project type beyond
   `MODEL`, `EDIT`, `EDITOR` and `TESTS` by its full name, with the workspace directory its adapters write to and the
@@ -15,6 +17,7 @@ properties.
   `library-custom-type`.
 
 ### Changed
+- The README, docs and examples name 1.0.6, the latest release.
 - **The docs site makes no request to another host.** The home page no longer shows the CI badge, loaded from
   github.com (the README on GitHub keeps it), and the header's repository link no longer fetches the repository's
   stars, forks and latest release from api.github.com: `tools/docs/overrides/partials/source.html` is Material's
@@ -192,7 +195,8 @@ The first release as a standalone project. ModelForge is the EMF code generator 
 - **`uriMappings` could not be written**: it is now a `Properties`, written as
   `<property><name>…</name><value>…</value></property>`.
 
-[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/sdybiec/ModelForge/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/sdybiec/ModelForge/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/sdybiec/ModelForge/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/sdybiec/ModelForge/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/sdybiec/ModelForge/compare/v1.0.2...v1.0.3
