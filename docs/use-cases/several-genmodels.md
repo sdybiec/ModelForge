@@ -25,7 +25,7 @@ Bind `generate-all` to `generate-sources` and write to `target/`, as the example
 <plugin>
   <groupId>com.humanfactor.modelforge</groupId>
   <artifactId>modelforge-maven-plugin</artifactId>
-  <version>1.0.5</version>
+  <version>1.0.6</version>
   <executions>
     <execution>
       <id>generate-all-versions</id>

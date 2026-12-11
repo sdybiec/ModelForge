@@ -20,7 +20,7 @@ check, and class-loader isolation.
 <plugin>
   <groupId>com.humanfactor.modelforge</groupId>
   <artifactId>modelforge-maven-plugin</artifactId>
-  <version>1.0.5</version>
+  <version>1.0.6</version>
   <executions>
     <execution>
       <goals><goal>generate</goal></goals>
