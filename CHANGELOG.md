@@ -7,6 +7,13 @@ properties.
 
 ## [Unreleased]
 
+### Added
+- **Project types a generator adapter factory adds**: `generate`'s `customProjectTypes` names a project type beyond
+  `MODEL`, `EDIT`, `EDITOR` and `TESTS` by its full name, with the workspace directory its adapters write to and the
+  output directory that goes to. Such types are generated after `projectTypes`; with no `projectTypes`, only they are.
+  The engine's `outputDirsByType` takes such a name as a key, passed to EMF's generator as it is. New example:
+  `library-custom-type`.
+
 ### Changed
 - **The docs site makes no request to another host.** The home page no longer shows the CI badge, loaded from
   github.com (the README on GitHub keeps it), and the header's repository link no longer fetches the repository's

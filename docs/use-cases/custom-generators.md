@@ -33,6 +33,32 @@ some templates should **extend** `GenModelGeneratorAdapterFactory` and override 
 additional factory beside EMF's, list
 `org.eclipse.emf.codegen.ecore.genmodel.generator.GenModelGeneratorAdapterFactory` too.
 
+## Project types of your own
+
+A factory can add a project type of its own, beyond EMF's `MODEL`, `EDIT`, `EDITOR` and `TESTS`, as one that
+generates a separate plug-in does: its adapters answer `canGenerate` and `doGenerate` for that type's name, and
+write where they would in an Eclipse workspace. Name such a type in `customProjectTypes`, with the workspace
+directory its adapters write to and the directory that goes to:
+
+```xml
+<customProjectTypes>
+  <customProjectType>
+    <name>org.example.codegen.ReportProject</name> <!-- (1)! -->
+    <workspaceDirectory>/library.report</workspaceDirectory> <!-- (2)! -->
+    <outputDirectory>${project.build.directory}/report</outputDirectory>
+  </customProjectType>
+</customProjectTypes>
+```
+
+1.  The type's full name, as the factory gives it to EMF's generator.
+2.  Everything the adapters write under `platform:/resource/library.report/` is written under `outputDirectory`.
+
+Custom types are generated after the `projectTypes`, in the order given. With `customProjectTypes` and no
+`projectTypes`, only the custom types are generated. An output directory holds a whole project, so it is not added as
+a compile source root; add the folder its sources go to where the build should compile them. The
+[`library-custom-type`](https://github.com/sdybiec/ModelForge/tree/main/examples/library-custom-type) example
+generates one.
+
 ## How a factory is created
 
 From a `public static GeneratorAdapterFactory.Descriptor DESCRIPTOR` the class declares itself, otherwise from its

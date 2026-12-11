@@ -19,6 +19,7 @@
   <modules>
     <module>library-basic</module>
     <module>library-checked-in</module>
+    <module>library-custom-type</module>
     <module>library-split</module>
     <module>library-versions</module>
   </modules>
